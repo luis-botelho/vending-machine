@@ -26,6 +26,9 @@ estiver diferente, atualize este arquivo e sinalize a divergência.
 - `npx tsc --noEmit` e `npm run build` executados aqui: ok, 8 páginas geradas.
   Conferência no HTML gerado: as 5 rotas trazem "Conexão pendente" e nenhum
   dado fictício do Stitch.
+- Repositório público: `https://github.com/luis-botelho/vending-machine`,
+  default `main`. PR #1 mergeada com squash. Toda edição sai em branch
+  semântica com commit convencional, push e PR para `main`.
 
 ## Verificações pendentes
 
@@ -33,7 +36,8 @@ estiver diferente, atualize este arquivo e sinalize a divergência.
   tenants (a revisão aqui foi estática).
 - Rodar a aplicação contra um tenant autenticado; leitura/escrita dos services
   foi validada por tipos e build, não por banco real.
-- O diretório ainda não é repositório Git e não há `.env` com credenciais.
+- Não há `.env` com credenciais; o app roda localmente em estado de conexão
+  pendente.
 
 ## O que NÃO existe ainda
 

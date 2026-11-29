@@ -1,0 +1,379 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DNA da Empresa — Vending Machine</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#005444',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0D6E5B',
+        'light-on-primary-container': '#9AEDD5',
+        'light-secondary': '#47645B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C9EADE',
+        'light-on-secondary-container': '#4D6A61',
+        'light-tertiary': '#773629',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#944D3E',
+        'light-on-tertiary-container': '#FFD3CA',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAF7',
+        'light-on-background': '#181C1B',
+        'light-surface': '#F7FAF7',
+        'light-surface-dim': '#D7DBD8',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F1',
+        'light-surface-container': '#EBEFEB',
+        'light-surface-container-high': '#E5E9E6',
+        'light-surface-container-highest': '#E0E3E0',
+        'light-on-surface': '#181C1B',
+        'light-surface-variant': '#DAE5E0',
+        'light-on-surface-variant': '#3E4945',
+        'light-outline': '#6F7975',
+        'light-outline-variant': '#BEC9C4',
+        'light-inverse-surface': '#2D312F',
+        'light-inverse-on-surface': '#EEF2EE',
+        'light-inverse-primary': '#84D6BF',
+        'dark-primary': '#84D6BF',
+        'dark-on-primary': '#00382D',
+        'dark-primary-container': '#0D6E5B',
+        'dark-on-primary-container': '#9AEDD5',
+        'dark-secondary': '#ADCDC2',
+        'dark-on-secondary': '#18362E',
+        'dark-secondary-container': '#324F46',
+        'dark-on-secondary-container': '#9FBFB4',
+        'dark-tertiary': '#FFB4A4',
+        'dark-on-tertiary': '#571E12',
+        'dark-tertiary-container': '#944D3E',
+        'dark-on-tertiary-container': '#FFD3CA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101413',
+        'dark-on-background': '#E0E3E0',
+        'dark-surface': '#101413',
+        'dark-surface-dim': '#101413',
+        'dark-surface-bright': '#363A38',
+        'dark-surface-container-lowest': '#0B0F0E',
+        'dark-surface-container-low': '#181C1B',
+        'dark-surface-container': '#1C201F',
+        'dark-surface-container-high': '#272B29',
+        'dark-surface-container-highest': '#313634',
+        'dark-on-surface': '#E0E3E0',
+        'dark-surface-variant': '#3E4945',
+        'dark-on-surface-variant': '#BEC9C4',
+        'dark-outline': '#88938E',
+        'dark-outline-variant': '#3E4945',
+        'dark-inverse-surface': '#E0E3E0',
+        'dark-inverse-on-surface': '#2D312F',
+        'dark-inverse-primary': '#056B58',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar App Shell -->
+    <aside class="w-full lg:w-60 shrink-0 bg-light-surface-container-lowest border-b lg:border-b-0 lg:border-r border-light-outline-variant lg:min-h-[1024px] flex flex-col justify-between p-gutter-md" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div>
+        <div class="flex items-center gap-gutter-sm px-2 py-1.5">
+          <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">smart_toy</span>
+          </div>
+          <div class="min-w-0">
+            <p class="font-headline text-title-md text-light-on-surface leading-tight">Vending Machine</p>
+            <p class="font-label text-label-sm text-light-on-surface-variant">Agente SDR Autônomo</p>
+          </div>
+        </div>
+
+        <nav aria-label="Navegação principal" class="mt-gutter-lg flex lg:flex-col gap-1 overflow-x-auto pb-1 lg:pb-0">
+          <a href="../painel-controle/PainelControle.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change whitespace-nowrap">
+            <span class="material-symbols-outlined text-[20px]">speed</span>
+            <span>Painel de Controle</span>
+          </a>
+          <a href="../dna-empresa/DnaEmpresa.html" aria-current="page" class="flex items-center gap-gutter-sm px-3 py-2 rounded font-label text-label-lg bg-light-secondary-container/60 text-light-primary font-semibold whitespace-nowrap">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">psychology</span>
+            <span>DNA da Empresa</span>
+          </a>
+          <a href="../central-conexoes/CentralConexoes.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change whitespace-nowrap">
+            <span class="material-symbols-outlined text-[20px]">hub</span>
+            <span>Central de Conexões</span>
+          </a>
+          <a href="../pipeline-crm/PipelineCrm.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change whitespace-nowrap">
+            <span class="material-symbols-outlined text-[20px]">view_kanban</span>
+            <span>Pipeline &amp; CRM</span>
+          </a>
+          <a href="../agenda-propria/AgendaPropria.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change whitespace-nowrap">
+            <span class="material-symbols-outlined text-[20px]">calendar_month</span>
+            <span>Agenda Própria</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="hidden lg:flex flex-col gap-gutter-sm p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 mt-gutter-lg">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-title text-title-sm text-light-on-surface truncate">Nexus Automação</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+            Ativo
+          </span>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">18 / 30 abordagens hoje</p>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-gutter-lg lg:p-gutter-xl max-w-7xl">
+      <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md pb-gutter-lg mb-gutter-lg border-b border-light-outline-variant/60">
+        <div>
+          <h1 class="font-headline text-headline-lg text-light-on-surface text-balance">Onboarding / DNA da Empresa</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant mt-1 text-pretty">
+            Configure a moeda da Vending Machine: estes dados alimentam o contexto e a persona do agente autônomo.
+          </p>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+            <span data-design-text-token="label-sm">Contexto Sincronizado</span>
+          </span>
+        </div>
+      </header>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+        <!-- Left: Guided Form -->
+        <form id="dna-form" class="xl:col-span-7 flex flex-col gap-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Nome da Empresa</span>
+              <input id="field-company" type="text" value="Nexus Automação Industrial" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none transition-colors duration-state-change">
+            </label>
+
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Ticket Médio</span>
+              <input id="field-ticket" type="text" value="R$ 4.800 / mês" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none transition-colors duration-state-change">
+            </label>
+          </div>
+
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">O que vende (Produto ou Serviço)</span>
+            <textarea id="field-product" rows="2" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none transition-colors duration-state-change">Plataforma de telemetria IoT e manutenção preditiva para linhas de produção industriais.</textarea>
+          </label>
+
+          <!-- ICP Group -->
+          <fieldset class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant/60 flex flex-col gap-gutter-md">
+            <legend class="font-title text-title-sm text-light-on-surface px-1">Perfil de Cliente Ideal (ICP)</legend>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-light-on-surface-variant">Nicho</span>
+                <input id="field-niche" type="text" value="Indústria Alimentícia e Metalúrgica" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none">
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-light-on-surface-variant">Tamanho</span>
+                <input id="field-size" type="text" value="50 a 250 funcionários" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none">
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-light-on-surface-variant">Localização</span>
+                <input id="field-location" type="text" value="Sul e Sudeste (BR)" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none">
+              </label>
+            </div>
+          </fieldset>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-light-on-surface">Principais dores que resolve</span>
+            <textarea id="field-pains" rows="2" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none">Paradas não planejadas de máquinas, alto custo de manutenção corretiva e falta de visibilidade de OEE em tempo real.</textarea>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-light-on-surface">Objeções comuns e como rebater</span>
+            <textarea id="field-objections" rows="2" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none">&#34;Já temos equipe interna&#34; → Mostramos que o sensor reduz 40% das horas extras; &#34;Sem orçamento&#34; → Payback comprovado em 45 dias.</textarea>
+          </label>
+
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-label-md text-light-on-surface">Tom de Voz do Agente</span>
+            <div class="flex flex-wrap gap-gutter-sm" id="tone-selector">
+              <button type="button" data-tone="Consultivo e Direto" class="tone-btn px-3 py-1.5 rounded-full border border-light-primary bg-light-secondary-container/70 text-light-primary font-label text-label-md cursor-pointer">Consultivo e Direto</button>
+              <button type="button" data-tone="Técnico Executivo" class="tone-btn px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md cursor-pointer">Técnico Executivo</button>
+              <button type="button" data-tone="Amigável e Próximo" class="tone-btn px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md cursor-pointer">Amigável e Próximo</button>
+              <button type="button" data-tone="Provocativo" class="tone-btn px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md cursor-pointer">Provocativo</button>
+            </div>
+          </div>
+
+          <div class="pt-gutter-md border-t border-light-outline-variant/60 flex flex-wrap items-center justify-between gap-gutter-md">
+            <span id="save-feedback" class="font-body text-body-sm text-success hidden">DNA salvo e contexto regenerado com sucesso.</span>
+            <div class="flex items-center gap-gutter-sm ml-auto">
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+                <span data-design-text-token="label-lg">Salvar DNA e Atualizar Agente</span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Right: Generated Structured Output Preview -->
+        <aside class="xl:col-span-5 flex flex-col gap-gutter-md">
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px] text-light-primary">description</span>
+                <h2 class="font-title text-title-md text-light-on-surface">Contexto do Agente</h2>
+              </div>
+              <span class="font-mono text-mono-sm px-2 py-0.5 rounded bg-light-surface-container-low text-light-on-surface-variant">COMPANY_CONTEXT.md</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant">
+              Gerado automaticamente a partir do formulário acima junto com os parâmetros de persona do <span class="font-mono text-mono-sm">agency-agents</span>.
+            </p>
+            <pre id="context-preview" class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant/60 font-mono text-mono-sm text-light-on-surface overflow-x-auto whitespace-pre-wrap leading-relaxed"># COMPANY_CONTEXT.md
+empresa: &#34;Nexus Automação Industrial&#34;
+ticket_medio: &#34;R$ 4.800 / mês&#34;
+oferta: &#34;Plataforma de telemetria IoT e manutenção preditiva para linhas de produção industriais.&#34;
+
+## icp_target
+nicho: &#34;Indústria Alimentícia e Metalúrgica&#34;
+porte: &#34;50 a 250 funcionários&#34;
+regiao: &#34;Sul e Sudeste (BR)&#34;
+
+## agency_agents_persona
+tom_de_voz: &#34;Consultivo e Direto&#34;
+objetivo_primario: &#34;Qualificar dor de parada de máquina e agendar demo no Google Meet&#34;
+max_followups: 3</pre>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const toneBtns = document.querySelectorAll('.tone-btn');
+    let selectedTone = 'Consultivo e Direto';
+
+    function updatePreview() {
+      const company = document.getElementById('field-company').value;
+      const ticket = document.getElementById('field-ticket').value;
+      const product = document.getElementById('field-product').value;
+      const niche = document.getElementById('field-niche').value;
+      const size = document.getElementById('field-size').value;
+      const location = document.getElementById('field-location').value;
+
+      document.getElementById('context-preview').textContent =
+`# COMPANY_CONTEXT.md
+empresa: "${company}"
+ticket_medio: "${ticket}"
+oferta: "${product}"
+
+## icp_target
+nicho: "${niche}"
+porte: "${size}"
+regiao: "${location}"
+
+## agency_agents_persona
+tom_de_voz: "${selectedTone}"
+objetivo_primario: "Qualificar dor e agendar reunião no Google Meet"
+max_followups: 3`;
+    }
+
+    toneBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedTone = btn.dataset.tone;
+        toneBtns.forEach(b => {
+          b.className = 'tone-btn px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md cursor-pointer';
+        });
+        btn.className = 'tone-btn px-3 py-1.5 rounded-full border border-light-primary bg-light-secondary-container/70 text-light-primary font-label text-label-md cursor-pointer';
+        updatePreview();
+      });
+    });
+
+    document.getElementById('dna-form').addEventListener('input', updatePreview);
+    document.getElementById('dna-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      updatePreview();
+      const fb = document.getElementById('save-feedback');
+      fb.classList.remove('hidden');
+      setTimeout(() => fb.classList.add('hidden'), 3000);
+    });
+  </script>
+
+
+</body></html>

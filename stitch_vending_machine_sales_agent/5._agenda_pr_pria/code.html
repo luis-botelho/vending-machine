@@ -1,0 +1,387 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agenda Própria — Vending Machine</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#005444',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0D6E5B',
+        'light-on-primary-container': '#9AEDD5',
+        'light-secondary': '#47645B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C9EADE',
+        'light-on-secondary-container': '#4D6A61',
+        'light-tertiary': '#773629',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#944D3E',
+        'light-on-tertiary-container': '#FFD3CA',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAF7',
+        'light-on-background': '#181C1B',
+        'light-surface': '#F7FAF7',
+        'light-surface-dim': '#D7DBD8',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F1',
+        'light-surface-container': '#EBEFEB',
+        'light-surface-container-high': '#E5E9E6',
+        'light-surface-container-highest': '#E0E3E0',
+        'light-on-surface': '#181C1B',
+        'light-surface-variant': '#DAE5E0',
+        'light-on-surface-variant': '#3E4945',
+        'light-outline': '#6F7975',
+        'light-outline-variant': '#BEC9C4',
+        'light-inverse-surface': '#2D312F',
+        'light-inverse-on-surface': '#EEF2EE',
+        'light-inverse-primary': '#84D6BF',
+        'dark-primary': '#84D6BF',
+        'dark-on-primary': '#00382D',
+        'dark-primary-container': '#0D6E5B',
+        'dark-on-primary-container': '#9AEDD5',
+        'dark-secondary': '#ADCDC2',
+        'dark-on-secondary': '#18362E',
+        'dark-secondary-container': '#324F46',
+        'dark-on-secondary-container': '#9FBFB4',
+        'dark-tertiary': '#FFB4A4',
+        'dark-on-tertiary': '#571E12',
+        'dark-tertiary-container': '#944D3E',
+        'dark-on-tertiary-container': '#FFD3CA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101413',
+        'dark-on-background': '#E0E3E0',
+        'dark-surface': '#101413',
+        'dark-surface-dim': '#101413',
+        'dark-surface-bright': '#363A38',
+        'dark-surface-container-lowest': '#0B0F0E',
+        'dark-surface-container-low': '#181C1B',
+        'dark-surface-container': '#1C201F',
+        'dark-surface-container-high': '#272B29',
+        'dark-surface-container-highest': '#313634',
+        'dark-on-surface': '#E0E3E0',
+        'dark-surface-variant': '#3E4945',
+        'dark-on-surface-variant': '#BEC9C4',
+        'dark-outline': '#88938E',
+        'dark-outline-variant': '#3E4945',
+        'dark-inverse-surface': '#E0E3E0',
+        'dark-inverse-on-surface': '#2D312F',
+        'dark-inverse-primary': '#056B58',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar App Shell -->
+    <aside class="w-full lg:w-60 shrink-0 bg-light-surface-container-lowest border-b lg:border-b-0 lg:border-r border-light-outline-variant lg:min-h-[1024px] flex flex-col justify-between p-gutter-md" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div>
+        <div class="flex items-center gap-gutter-sm px-2 py-1.5">
+          <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">smart_toy</span>
+          </div>
+          <div class="min-w-0">
+            <p class="font-headline text-title-md text-light-on-surface leading-tight">Vending Machine</p>
+            <p class="font-label text-label-sm text-light-on-surface-variant">Agente SDR Autônomo</p>
+          </div>
+        </div>
+
+        <nav aria-label="Navegação principal" class="mt-gutter-lg flex lg:flex-col gap-1 overflow-x-auto pb-1 lg:pb-0">
+          <a href="../painel-controle/PainelControle.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change whitespace-nowrap">
+            <span class="material-symbols-outlined text-[20px]">speed</span>
+            <span>Painel de Controle</span>
+          </a>
+          <a href="../dna-empresa/DnaEmpresa.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change whitespace-nowrap">
+            <span class="material-symbols-outlined text-[20px]">psychology</span>
+            <span>DNA da Empresa</span>
+          </a>
+          <a href="../central-conexoes/CentralConexoes.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change whitespace-nowrap">
+            <span class="material-symbols-outlined text-[20px]">hub</span>
+            <span>Central de Conexões</span>
+          </a>
+          <a href="../pipeline-crm/PipelineCrm.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change whitespace-nowrap">
+            <span class="material-symbols-outlined text-[20px]">view_kanban</span>
+            <span>Pipeline &amp; CRM</span>
+          </a>
+          <a href="../agenda-propria/AgendaPropria.html" aria-current="page" class="flex items-center gap-gutter-sm px-3 py-2 rounded font-label text-label-lg bg-light-secondary-container/60 text-light-primary font-semibold whitespace-nowrap">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">calendar_month</span>
+            <span>Agenda Própria</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="hidden lg:flex flex-col gap-gutter-sm p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 mt-gutter-lg">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-title text-title-sm text-light-on-surface truncate">Nexus Automação</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+            Ativo
+          </span>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">18 / 30 abordagens hoje</p>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-gutter-lg lg:p-gutter-xl max-w-7xl">
+      <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md pb-gutter-lg mb-gutter-lg border-b border-light-outline-variant/60">
+        <div>
+          <h1 class="font-headline text-headline-lg text-light-on-surface text-balance">Agenda Própria</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant mt-1 text-pretty">
+            Reuniões marcadas pelo agente sincronizadas com seu Google Calendar e acompanhadas de resumo pré-call.
+          </p>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+            Google Calendar sincronizado
+          </span>
+        </div>
+      </header>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+        <!-- Left: Weekly Meeting Schedule -->
+        <section class="xl:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-title text-title-md text-light-on-surface">Semana: 29 nov – 04 dez</h2>
+            <span class="font-label text-label-md text-light-primary tabular-nums">4 reuniões confirmadas</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <!-- Meeting 1 (Selected) -->
+            <button type="button" data-meeting="mariana" class="meeting-item w-full text-left p-gutter-md rounded-md border-2 border-light-primary bg-light-secondary-container/25 flex items-center justify-between gap-gutter-md cursor-pointer">
+              <div class="flex items-center gap-gutter-md">
+                <div class="text-center px-3 py-1.5 rounded bg-light-primary text-light-on-primary shrink-0">
+                  <p class="font-label text-label-sm uppercase">Hoje</p>
+                  <p class="font-title text-title-md tabular-nums">15:00</p>
+                </div>
+                <div>
+                  <h3 class="font-title text-title-md text-light-on-surface">Mariana Costa — Logística Sul</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Diretora de Operações • Google Meet pronto</p>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0">videocam</span>
+            </button>
+
+            <!-- Meeting 2 -->
+            <button type="button" data-meeting="ricardo" class="meeting-item w-full text-left p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low flex items-center justify-between gap-gutter-md cursor-pointer transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <div class="text-center px-3 py-1.5 rounded bg-light-surface-container-low text-light-on-surface shrink-0">
+                  <p class="font-label text-label-sm">01 dez</p>
+                  <p class="font-title text-title-md tabular-nums">10:30</p>
+                </div>
+                <div>
+                  <h3 class="font-title text-title-md text-light-on-surface">Ricardo Bastos — Embalagens Sul</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Gerente de Planta • Google Meet pronto</p>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant shrink-0">videocam</span>
+            </button>
+
+            <!-- Meeting 3 -->
+            <button type="button" data-meeting="camila" class="meeting-item w-full text-left p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low flex items-center justify-between gap-gutter-md cursor-pointer transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <div class="text-center px-3 py-1.5 rounded bg-light-surface-container-low text-light-on-surface shrink-0">
+                  <p class="font-label text-label-sm">02 dez</p>
+                  <p class="font-title text-title-md tabular-nums">14:00</p>
+                </div>
+                <div>
+                  <h3 class="font-title text-title-md text-light-on-surface">Camila Nogueira — AgroTech Minas</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Head Industrial • Google Meet pronto</p>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant shrink-0">videocam</span>
+            </button>
+
+            <!-- Meeting 4 -->
+            <button type="button" data-meeting="bruno" class="meeting-item w-full text-left p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low flex items-center justify-between gap-gutter-md cursor-pointer transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <div class="text-center px-3 py-1.5 rounded bg-light-surface-container-low text-light-on-surface shrink-0">
+                  <p class="font-label text-label-sm">03 dez</p>
+                  <p class="font-title text-title-md tabular-nums">16:30</p>
+                </div>
+                <div>
+                  <h3 class="font-title text-title-md text-light-on-surface">Bruno Ferreira — Têxtil Blumenau</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Diretor Técnico • Google Meet pronto</p>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant shrink-0">videocam</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Right: Pre-Call Brief -->
+        <aside class="xl:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-2 pb-gutter-sm border-b border-light-outline-variant/60">
+            <div>
+              <span class="font-label text-label-sm text-light-primary uppercase tracking-wider">Resumo Pré-Call</span>
+              <h2 id="brief-name" class="font-headline text-headline-md text-light-on-surface mt-0.5">Mariana Costa</h2>
+              <p id="brief-role" class="font-body text-body-sm text-light-on-surface-variant text-balance">Diretora de Operações • Logística Sul (140 func.)</p>
+            </div>
+            <span id="brief-time" class="font-mono text-mono-md px-2.5 py-1 rounded bg-light-surface-container-low text-light-on-surface tabular-nums">Hoje, 15:00</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-title text-title-sm text-light-on-surface">Dor demonstrada na conversa</h3>
+            <p id="brief-pain" class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant/60 font-body text-body-md text-light-on-surface text-balance">
+              &#34;Hoje perdemos cerca de 4 horas por dia consolidando planilhas de manutenção da frota e tivemos 2 paradas críticas de esteira no último mês.&#34;
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-title text-title-sm text-light-on-surface">Contexto &amp; Objeções Contornadas</h3>
+            <ul id="brief-notes" class="flex flex-col gap-1.5 font-body text-body-sm text-light-on-surface-variant list-disc pl-5">
+              <li>Canal de origem: WhatsApp (respondeu na 2ª mensagem).</li>
+              <li>Preocupação inicial com tempo de instalação — agente explicou plug-and-play em 2h.</li>
+              <li>Ticket estimado compatível com plano Enterprise (R$ 4.800/mês).</li>
+            </ul>
+          </div>
+
+          <div class="pt-gutter-md border-t border-light-outline-variant/60 flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between p-2.5 rounded bg-light-surface-container-low">
+              <span class="font-mono text-mono-sm text-light-on-surface">meet.google.com/vmd-k9xp-qza</span>
+              <span class="font-label text-label-sm text-success">Link ativo</span>
+            </div>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <a href="../pipeline-crm/PipelineCrm.html" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span>Ver Conversa</span>
+              </a>
+              <button type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]">videocam</span>
+                <span>Entrar no Meet</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const briefs = {
+      mariana: {
+        name: 'Mariana Costa',
+        role: 'Diretora de Operações • Logística Sul (140 func.)',
+        time: 'Hoje, 15:00',
+        pain: '"Hoje perdemos cerca de 4 horas por dia consolidando planilhas de manutenção da frota e tivemos 2 paradas críticas de esteira no último mês."'
+      },
+      ricardo: {
+        name: 'Ricardo Bastos',
+        role: 'Gerente de Planta • Embalagens Sul (95 func.)',
+        time: '01 dez, 10:30',
+        pain: '"Nossa linha de corte trava sem aviso e só descobrimos o desgaste do rolamento quando já queimou o motor."'
+      },
+      camila: {
+        name: 'Camila Nogueira',
+        role: 'Head Industrial • AgroTech Minas (210 func.)',
+        time: '02 dez, 14:00',
+        pain: '"Precisamos unificar os alertas das 3 unidades fabris antes da safra de janeiro."'
+      },
+      bruno: {
+        name: 'Bruno Ferreira',
+        role: 'Diretor Técnico • Têxtil Blumenau (180 func.)',
+        time: '03 dez, 16:30',
+        pain: '"O custo de hora extra da manutenção corretiva subiu 28% este ano."'
+      }
+    };
+
+    document.querySelectorAll('.meeting-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.meeting-item').forEach(el => {
+          el.className = 'meeting-item w-full text-left p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low flex items-center justify-between gap-gutter-md cursor-pointer transition-colors duration-state-change';
+        });
+        item.className = 'meeting-item w-full text-left p-gutter-md rounded-md border-2 border-light-primary bg-light-secondary-container/25 flex items-center justify-between gap-gutter-md cursor-pointer';
+        const data = briefs[item.dataset.meeting];
+        document.getElementById('brief-name').textContent = data.name;
+        document.getElementById('brief-role').textContent = data.role;
+        document.getElementById('brief-time').textContent = data.time;
+        document.getElementById('brief-pain').textContent = data.pain;
+      });
+    });
+  </script>
+
+
+</body></html>

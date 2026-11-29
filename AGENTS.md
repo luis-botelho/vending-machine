@@ -20,6 +20,8 @@ real do produto está em `docs/STATUS.md`; a metodologia em
    escreva `não verificado`. Não afirme "integração nativa" sem prova.
 7. Sem dado mockado escondido na UI. Serviço sem contrato retorna vazio/erro,
    nunca resposta inventada.
+8. Publicação: toda edição sai em branch semântica, com commit convencional e
+   push. Abra PR para `main` com squash merge. Nunca comite direto em `main`.
 
 ## Mapa do repositório
 

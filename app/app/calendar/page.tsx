@@ -162,7 +162,7 @@ export default function CalendarPage() {
             </div>
             <div className="grid grid-cols-2 gap-gutter-sm">
               <Link
-                href={selectedLead ? `/pipeline?lead=${selectedLead.id}` : '/pipeline'}
+                href={selectedLead ? `/app/pipeline?lead=${selectedLead.id}` : '/app/pipeline'}
                 className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change"
               >
                 <span>Ver Conversa</span>

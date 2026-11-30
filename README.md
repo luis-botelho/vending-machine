@@ -9,7 +9,7 @@ canais e agenda, liga o **Agente** e acompanha leads, conversas e reuniões.
 ## Stack
 
 - Next.js 14 (App Router), TypeScript e Tailwind CSS v3
-- Supabase (PostgreSQL, RLS por tenant)
+- Supabase (PostgreSQL, RLS por tenant, Supabase Auth)
 - Telas de referência do Stitch em `stitch_vending_machine_sales_agent/`
 
 ## Rodar localmente
@@ -20,8 +20,32 @@ cp .env.example .env.local   # preencha com o projeto Supabase
 npm run dev                  # http://localhost:3000
 ```
 
-Sem credenciais, as telas abrem em estado honesto de "Conexão pendente": não há
-dado inventado, envio de mensagem nem integração ativa.
+Sem credenciais, o login mostra "Conexão pendente" e as áreas do dono ficam em
+"Acesso restrito" — não há dado inventado, envio de mensagem nem integração
+ativa.
+
+## Rotas
+
+| Rota | Uso |
+| --- | --- |
+| `/` | Apresentação pública do produto |
+| `/login` | Entrar e criar conta com e-mail e senha |
+| `/app` e `/app/*` | Cockpit do cliente (5 telas) |
+| `/admin` | Painel do dono: clientes, Agente e limite diário |
+| `/funil` | Funil de vendas do SaaS (oportunidades) |
+
+## Preparar o banco
+
+1. Aplique `supabase/schema.sql` no SQL Editor do projeto Supabase.
+2. Para liberar o painel do dono, insira o usuário após o cadastro:
+
+```sql
+INSERT INTO public.admin_users (user_id)
+SELECT id FROM auth.users WHERE email = '<email-do-dono>';
+```
+
+O acesso de admin é global por desenho. A chave de serviço nunca vai para o
+navegador.
 
 ## Verificação
 
@@ -30,6 +54,5 @@ npx tsc --noEmit
 npm run build
 ```
 
-O schema em `supabase/schema.sql` deve ser aplicado em um projeto Supabase de
-teste antes de uso em produção. Auth, consentimento para outbound e motor de
-agente ainda não têm contrato fechado — veja o STATUS.
+Auth, consentimento para outbound e motor de agente ainda não têm contrato
+fechado — veja o STATUS.

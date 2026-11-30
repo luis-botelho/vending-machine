@@ -1,18 +1,19 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
+import { signOut } from '@/lib/auth';
 import { hasDataConnection } from '@/lib/supabase';
 import { listTenantMessages } from '@/lib/services/messages';
 import { useTenant } from './TenantProvider';
 
 const navItems = [
-  { href: '/', label: 'Painel de Controle', icon: 'speed' },
-  { href: '/onboarding', label: 'DNA da Empresa', icon: 'psychology' },
-  { href: '/integrations', label: 'Central de Conexões', icon: 'hub' },
-  { href: '/pipeline', label: 'Pipeline & CRM', icon: 'view_kanban' },
-  { href: '/calendar', label: 'Agenda Própria', icon: 'calendar_month' },
+  { href: '/app', label: 'Painel de Controle', icon: 'speed' },
+  { href: '/app/onboarding', label: 'DNA da Empresa', icon: 'psychology' },
+  { href: '/app/integrations', label: 'Central de Conexões', icon: 'hub' },
+  { href: '/app/pipeline', label: 'Pipeline & CRM', icon: 'view_kanban' },
+  { href: '/app/calendar', label: 'Agenda Própria', icon: 'calendar_month' },
 ];
 
 const linkBase =
@@ -23,21 +24,44 @@ const linkIdle =
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { tenantName, isActive, isConnected, dailyLimit } = useTenant();
   const [approaches, setApproaches] = useState<number | null>(null);
+  const [signOutFeedback, setSignOutFeedback] = useState<string | null>(null);
+  const isPublic =
+    pathname === '/' ||
+    pathname === '/login' ||
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/funil');
 
   useEffect(() => {
-    if (!hasDataConnection) return;
+    if (isPublic || !hasDataConnection) return;
     let mounted = true;
     listTenantMessages().then((messages) => {
       if (!mounted) return;
-      const today = new Date().toISOString().slice(0, 10);
-      setApproaches(messages.filter((item) => item.direction === 'out' && item.created_at.startsWith(today)).length);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      setApproaches(
+        messages.filter(
+          (item) => item.direction === 'out' && new Date(item.created_at) >= today,
+        ).length,
+      );
     });
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [isPublic]);
+
+  async function handleSignOut() {
+    const result = await signOut();
+    if (!result.ok) {
+      setSignOutFeedback(result.message);
+      return;
+    }
+    router.push('/login');
+  }
+
+  if (isPublic) return <>{children}</>;
 
   const pillClass =
     !isConnected || !hasDataConnection
@@ -50,15 +74,32 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen flex flex-col lg:flex-row">
       <aside className="w-full lg:w-60 shrink-0 bg-light-surface-container-lowest border-b lg:border-b-0 lg:border-r border-light-outline-variant lg:min-h-screen flex flex-col justify-between p-gutter-md">
         <div>
-          <div className="flex items-center gap-gutter-sm px-2 py-1.5">
-            <div className="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[20px]">smart_toy</span>
+          <div className="flex items-center justify-between gap-gutter-sm px-2 py-1.5">
+            <div className="flex items-center gap-gutter-sm min-w-0">
+              <div className="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[20px]">smart_toy</span>
+              </div>
+              <div className="min-w-0">
+                <p className="font-headline text-title-md text-light-on-surface leading-tight truncate">Vending Machine</p>
+                <p className="font-label text-label-sm text-light-on-surface-variant">Agente SDR Autônomo</p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="font-headline text-title-md text-light-on-surface leading-tight">Vending Machine</p>
-              <p className="font-label text-label-sm text-light-on-surface-variant">Agente SDR Autônomo</p>
-            </div>
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              className="inline-flex items-center gap-gutter-sm px-2.5 py-1.5 rounded border border-light-outline-variant text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                logout
+              </span>
+              Sair
+            </button>
           </div>
+          {signOutFeedback ? (
+            <p className="px-2 mt-gutter-sm font-body text-body-sm text-light-error" role="alert">
+              {signOutFeedback}
+            </p>
+          ) : null}
 
           <nav aria-label="Navegação principal" className="mt-gutter-lg flex lg:flex-col gap-1 overflow-x-auto pb-1 lg:pb-0">
             {navItems.map((item) => {

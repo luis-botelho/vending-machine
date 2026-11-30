@@ -138,3 +138,50 @@ export type DashboardMetrics = {
   meetingsBooked: number;
   approachesToday: number;
 };
+
+// Tipos aditivos para a área do dono. Campos sem linha de configuração ficam
+// null: a UI exibe "—" em vez de inventar valor padrão.
+export type AdminTenant = {
+  id: string;
+  name: string;
+  created_at: string;
+  is_active: boolean | null;
+  daily_limit: number | null;
+  window_start: string | null;
+  window_end: string | null;
+};
+
+export type AdminTenantSettingsPatch = {
+  is_active?: boolean;
+  daily_limit?: number;
+};
+
+export type OpportunityStage =
+  | 'novo'
+  | 'qualificado'
+  | 'proposta'
+  | 'negociacao'
+  | 'fechado'
+  | 'perdido';
+
+export type Opportunity = {
+  id: string;
+  company_name: string;
+  contact_name: string | null;
+  email: string | null;
+  stage: OpportunityStage;
+  value: number | null;
+  notes: string | null;
+  next_follow_up_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type OpportunityInput = {
+  company_name: string;
+  contact_name?: string | null;
+  email?: string | null;
+  value?: number | null;
+  next_follow_up_at?: string | null;
+  notes?: string | null;
+};

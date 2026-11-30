@@ -4,7 +4,8 @@
 -- Arquivo idempotente: pode ser reaplicado quantas vezes for necessário.
 -- Convenções:
 --   * todo id é uuid gerado por gen_random_uuid() (nativo do PostgreSQL 13+);
---   * todo dado de negócio pertence a um tenant (isolamento por RLS);
+--   * dado de negócio do cockpit pertence a um tenant (isolamento por RLS);
+--   * dado do site admin é global por desenho (ver notas no fim);
 --   * índices compostos começam por tenant_id para servirem ao filtro do RLS;
 --   * valores de enum são textos validados por CHECK (o front recebe strings).
 -- =============================================================================
@@ -124,6 +125,32 @@ CREATE TABLE IF NOT EXISTS public.activity_events (
     created_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Site admin: lista fechada de usuários com acesso global de leitura/gestão.
+-- Bootstrap feito pelo dono do projeto no SQL Editor, nunca pelo cliente:
+--   INSERT INTO public.admin_users (user_id)
+--   SELECT id FROM auth.users WHERE email = '<email-do-dono>';
+-- Sem política de INSERT/UPDATE/DELETE para cliente: a escrita é feita por SQL
+-- do dono do projeto ou pelo backend com a chave de serviço.
+CREATE TABLE IF NOT EXISTS public.admin_users (
+    user_id uuid PRIMARY KEY REFERENCES auth.users (id) ON DELETE CASCADE,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- Funil SaaS do site admin: oportunidades são globais, sem tenant_id.
+CREATE TABLE IF NOT EXISTS public.saas_opportunities (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_name text NOT NULL,
+    contact_name text,
+    email text,
+    stage text NOT NULL DEFAULT 'novo'
+        CHECK (stage IN ('novo', 'qualificado', 'proposta', 'negociacao', 'fechado', 'perdido')),
+    value numeric(12,2) CHECK (value >= 0),
+    notes text,
+    next_follow_up_at timestamptz,
+    created_at timestamptz DEFAULT now(),
+    updated_at timestamptz DEFAULT now()
+);
+
 -- -----------------------------------------------------------------------------
 -- CHECKs idempotentes: recados de status usados pelo front
 -- -----------------------------------------------------------------------------
@@ -219,6 +246,11 @@ CREATE TRIGGER trg_agent_jobs_updated_at
     BEFORE UPDATE ON public.agent_jobs
     FOR EACH ROW EXECUTE FUNCTION public.touch_updated_at();
 
+DROP TRIGGER IF EXISTS trg_saas_opportunities_updated_at ON public.saas_opportunities;
+CREATE TRIGGER trg_saas_opportunities_updated_at
+    BEFORE UPDATE ON public.saas_opportunities
+    FOR EACH ROW EXECUTE FUNCTION public.touch_updated_at();
+
 -- -----------------------------------------------------------------------------
 -- Helper de associação ao tenant
 -- -----------------------------------------------------------------------------
@@ -262,6 +294,28 @@ $$;
 
 REVOKE ALL ON FUNCTION public.is_tenant_owner(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.is_tenant_owner(uuid) TO authenticated, service_role;
+
+-- -----------------------------------------------------------------------------
+-- Helper de admin do site
+-- -----------------------------------------------------------------------------
+-- SECURITY DEFINER lê admin_users sem avaliar a RLS da própria tabela,
+-- evitando recursão nas policies que chamam esta função.
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+    SELECT EXISTS (
+        SELECT 1
+        FROM public.admin_users au
+        WHERE au.user_id = auth.uid()
+    );
+$$;
+
+REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated, service_role;
 
 -- -----------------------------------------------------------------------------
 -- Cadastro: cria tenant + vínculo owner para cada novo usuário
@@ -314,6 +368,8 @@ ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.meetings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.agent_jobs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.activity_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.saas_opportunities ENABLE ROW LEVEL SECURITY;
 
 -- tenants (alvo = tenants.id)
 DROP POLICY IF EXISTS tenants_select ON public.tenants;
@@ -538,4 +594,122 @@ CREATE POLICY activity_events_delete ON public.activity_events FOR DELETE
     USING (EXISTS (SELECT 1 FROM public.tenant_members tm
                    WHERE tm.user_id = auth.uid() AND tm.tenant_id = activity_events.tenant_id));
 
+-- -----------------------------------------------------------------------------
+-- Site admin — tabelas próprias
+-- -----------------------------------------------------------------------------
+-- admin_users: o usuário só vê a própria entrada; escrita apenas por SQL do dono.
+DROP POLICY IF EXISTS admin_users_select ON public.admin_users;
+CREATE POLICY admin_users_select ON public.admin_users FOR SELECT
+    USING (user_id = auth.uid());
+
+-- saas_opportunities: somente administradores do site.
+DROP POLICY IF EXISTS saas_opportunities_select ON public.saas_opportunities;
+CREATE POLICY saas_opportunities_select ON public.saas_opportunities FOR SELECT
+    USING (public.is_admin());
+
+DROP POLICY IF EXISTS saas_opportunities_insert ON public.saas_opportunities;
+CREATE POLICY saas_opportunities_insert ON public.saas_opportunities FOR INSERT
+    WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS saas_opportunities_update ON public.saas_opportunities;
+CREATE POLICY saas_opportunities_update ON public.saas_opportunities FOR UPDATE
+    USING (public.is_admin())
+    WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS saas_opportunities_delete ON public.saas_opportunities;
+CREATE POLICY saas_opportunities_delete ON public.saas_opportunities FOR DELETE
+    USING (public.is_admin());
+
+-- -----------------------------------------------------------------------------
+-- Site admin — políticas adicionais (somam-se às atuais, não as enfraquecem)
+-- -----------------------------------------------------------------------------
+DROP POLICY IF EXISTS tenants_admin_select ON public.tenants;
+CREATE POLICY tenants_admin_select ON public.tenants FOR SELECT
+    USING (public.is_admin());
+
+DROP POLICY IF EXISTS tenants_admin_update ON public.tenants;
+CREATE POLICY tenants_admin_update ON public.tenants FOR UPDATE
+    USING (public.is_admin())
+    WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS tenant_settings_admin_select ON public.tenant_settings;
+CREATE POLICY tenant_settings_admin_select ON public.tenant_settings FOR SELECT
+    USING (public.is_admin());
+
+DROP POLICY IF EXISTS tenant_settings_admin_update ON public.tenant_settings;
+CREATE POLICY tenant_settings_admin_update ON public.tenant_settings FOR UPDATE
+    USING (public.is_admin())
+    WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS company_profiles_admin_select ON public.company_profiles;
+CREATE POLICY company_profiles_admin_select ON public.company_profiles FOR SELECT
+    USING (public.is_admin());
+
+DROP POLICY IF EXISTS company_profiles_admin_update ON public.company_profiles;
+CREATE POLICY company_profiles_admin_update ON public.company_profiles FOR UPDATE
+    USING (public.is_admin())
+    WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS integrations_admin_select ON public.integrations;
+CREATE POLICY integrations_admin_select ON public.integrations FOR SELECT
+    USING (public.is_admin());
+
+DROP POLICY IF EXISTS integrations_admin_update ON public.integrations;
+CREATE POLICY integrations_admin_update ON public.integrations FOR UPDATE
+    USING (public.is_admin())
+    WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS leads_admin_select ON public.leads;
+CREATE POLICY leads_admin_select ON public.leads FOR SELECT
+    USING (public.is_admin());
+
+DROP POLICY IF EXISTS leads_admin_update ON public.leads;
+CREATE POLICY leads_admin_update ON public.leads FOR UPDATE
+    USING (public.is_admin())
+    WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS messages_admin_select ON public.messages;
+CREATE POLICY messages_admin_select ON public.messages FOR SELECT
+    USING (public.is_admin());
+
+DROP POLICY IF EXISTS messages_admin_update ON public.messages;
+CREATE POLICY messages_admin_update ON public.messages FOR UPDATE
+    USING (public.is_admin())
+    WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS meetings_admin_select ON public.meetings;
+CREATE POLICY meetings_admin_select ON public.meetings FOR SELECT
+    USING (public.is_admin());
+
+DROP POLICY IF EXISTS meetings_admin_update ON public.meetings;
+CREATE POLICY meetings_admin_update ON public.meetings FOR UPDATE
+    USING (public.is_admin())
+    WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS activity_events_admin_select ON public.activity_events;
+CREATE POLICY activity_events_admin_select ON public.activity_events FOR SELECT
+    USING (public.is_admin());
+
+DROP POLICY IF EXISTS activity_events_admin_update ON public.activity_events;
+CREATE POLICY activity_events_admin_update ON public.activity_events FOR UPDATE
+    USING (public.is_admin())
+    WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS agent_jobs_admin_select ON public.agent_jobs;
+CREATE POLICY agent_jobs_admin_select ON public.agent_jobs FOR SELECT
+    USING (public.is_admin());
+
+DROP POLICY IF EXISTS agent_jobs_admin_update ON public.agent_jobs;
+CREATE POLICY agent_jobs_admin_update ON public.agent_jobs FOR UPDATE
+    USING (public.is_admin())
+    WITH CHECK (public.is_admin());
+
+-- -----------------------------------------------------------------------------
+-- Notas de segurança
+-- -----------------------------------------------------------------------------
+-- Acesso de admin é global por desenho: as policies _admin_select/_admin_update
+-- se somam às políticas de tenant (RLS é permissiva, com OR), sem enfraquecer o
+-- isolamento dos demais usuários. A chave de serviço nunca vai para o navegador:
+-- fica no backend e só é usada onde o contrato exigir operação fora da sessão.
+-- shortcut: is_admin() depende de o dono da função não estar sujeito a RLS em admin_users (padrão no Supabase), atualizar se FORCE ROW LEVEL SECURITY for ativado nessa tabela.
 -- Fim do schema.

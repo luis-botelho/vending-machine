@@ -205,12 +205,26 @@ export default function HomePage() {
       <footer className="border-t border-light-outline-variant bg-light-surface-container-lowest">
         <div className="mx-auto max-w-7xl px-gutter-lg lg:px-gutter-xl py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-sm">
           <p className="font-label text-label-md text-light-on-surface-variant">Vending Machine</p>
-          <Link
-            href="/login"
-            className={`font-label text-label-md text-light-primary hover:underline ${focusRing}`}
-          >
-            Entrar
-          </Link>
+          <nav aria-label="Links legais" className="flex flex-wrap items-center gap-gutter-md">
+            <Link
+              href="/privacidade"
+              className={`font-label text-label-md text-light-primary hover:underline ${focusRing}`}
+            >
+              Privacidade
+            </Link>
+            <Link
+              href="/cookies"
+              className={`font-label text-label-md text-light-primary hover:underline ${focusRing}`}
+            >
+              Cookies
+            </Link>
+            <Link
+              href="/login"
+              className={`font-label text-label-md text-light-primary hover:underline ${focusRing}`}
+            >
+              Entrar
+            </Link>
+          </nav>
         </div>
       </footer>
     </div>

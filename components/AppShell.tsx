@@ -31,6 +31,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isPublic =
     pathname === '/' ||
     pathname === '/login' ||
+    pathname === '/privacidade' ||
+    pathname === '/cookies' ||
     pathname.startsWith('/admin') ||
     pathname.startsWith('/funil');
 

@@ -91,6 +91,24 @@ CREATE TABLE IF NOT EXISTS public.messages (
     created_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Consentimento para contato outbound. Uma nova linha é uma nova manifestação;
+-- revogação é UPDATE em revoked_at. Campos guardam finalidade (purpose), origem
+-- (source), versão do texto (policy_version) e data/hora (created_at).
+-- Limitação conhecida: o UPDATE não restringe colunas e as FKs ON DELETE CASCADE
+-- apagam a linha quando lead/tenant some; a prova ainda não é imutável.
+CREATE TABLE IF NOT EXISTS public.consent_records (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id uuid NOT NULL REFERENCES public.tenants (id) ON DELETE CASCADE,
+    lead_id uuid NOT NULL REFERENCES public.leads (id) ON DELETE CASCADE,
+    purpose text NOT NULL,
+    granted boolean NOT NULL,
+    source text NOT NULL,
+    policy_version text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    revoked_at timestamptz,
+    CONSTRAINT consent_records_purpose_check CHECK (purpose IN ('whatsapp', 'email', 'voz'))
+);
+
 -- Reuniões marcadas pelo Agente ou pelo usuário.
 CREATE TABLE IF NOT EXISTS public.meetings (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -173,6 +191,11 @@ ALTER TABLE public.messages DROP CONSTRAINT IF EXISTS messages_direction_check;
 ALTER TABLE public.messages
     ADD CONSTRAINT messages_direction_check CHECK (direction IN ('in', 'out'));
 
+ALTER TABLE public.consent_records DROP CONSTRAINT IF EXISTS consent_records_purpose_check;
+ALTER TABLE public.consent_records
+    ADD CONSTRAINT consent_records_purpose_check
+    CHECK (purpose IN ('whatsapp', 'email', 'voz'));
+
 ALTER TABLE public.agent_jobs DROP CONSTRAINT IF EXISTS agent_jobs_status_check;
 ALTER TABLE public.agent_jobs
     ADD CONSTRAINT agent_jobs_status_check
@@ -201,6 +224,9 @@ CREATE INDEX IF NOT EXISTS idx_leads_owner_user_id ON public.leads (owner_user_i
 
 CREATE INDEX IF NOT EXISTS idx_messages_lead_created ON public.messages (tenant_id, lead_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_messages_lead_id ON public.messages (lead_id);
+
+CREATE INDEX IF NOT EXISTS idx_consent_records_tenant_lead_created
+    ON public.consent_records (tenant_id, lead_id, created_at DESC);
 
 CREATE INDEX IF NOT EXISTS idx_meetings_tenant_starts ON public.meetings (tenant_id, starts_at);
 CREATE INDEX IF NOT EXISTS idx_meetings_lead_id ON public.meetings (lead_id);
@@ -365,6 +391,7 @@ ALTER TABLE public.tenant_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.integrations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.leads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.consent_records ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.meetings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.agent_jobs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.activity_events ENABLE ROW LEVEL SECURITY;
@@ -525,6 +552,26 @@ CREATE POLICY messages_delete ON public.messages FOR DELETE
     USING (EXISTS (SELECT 1 FROM public.tenant_members tm
                    WHERE tm.user_id = auth.uid() AND tm.tenant_id = messages.tenant_id));
 
+-- consent_records: sem policy de DELETE, mas o UPDATE não restringe colunas e
+-- as FKs ON DELETE CASCADE ainda apagam a linha. Não tratar como trilha
+-- imutável até a correção do hardening (docs/LGPD.md §3).
+DROP POLICY IF EXISTS consent_records_select ON public.consent_records;
+CREATE POLICY consent_records_select ON public.consent_records FOR SELECT
+    USING (EXISTS (SELECT 1 FROM public.tenant_members tm
+                   WHERE tm.user_id = auth.uid() AND tm.tenant_id = consent_records.tenant_id));
+
+DROP POLICY IF EXISTS consent_records_insert ON public.consent_records;
+CREATE POLICY consent_records_insert ON public.consent_records FOR INSERT
+    WITH CHECK (EXISTS (SELECT 1 FROM public.tenant_members tm
+                        WHERE tm.user_id = auth.uid() AND tm.tenant_id = consent_records.tenant_id));
+
+DROP POLICY IF EXISTS consent_records_update ON public.consent_records;
+CREATE POLICY consent_records_update ON public.consent_records FOR UPDATE
+    USING (EXISTS (SELECT 1 FROM public.tenant_members tm
+                   WHERE tm.user_id = auth.uid() AND tm.tenant_id = consent_records.tenant_id))
+    WITH CHECK (EXISTS (SELECT 1 FROM public.tenant_members tm
+                        WHERE tm.user_id = auth.uid() AND tm.tenant_id = consent_records.tenant_id));
+
 -- meetings
 DROP POLICY IF EXISTS meetings_select ON public.meetings;
 CREATE POLICY meetings_select ON public.meetings FOR SELECT
@@ -676,6 +723,11 @@ DROP POLICY IF EXISTS messages_admin_update ON public.messages;
 CREATE POLICY messages_admin_update ON public.messages FOR UPDATE
     USING (public.is_admin())
     WITH CHECK (public.is_admin());
+
+-- Admin lê a trilha de consentimento; continua sem UPDATE/DELETE global.
+DROP POLICY IF EXISTS consent_records_admin_select ON public.consent_records;
+CREATE POLICY consent_records_admin_select ON public.consent_records FOR SELECT
+    USING (public.is_admin());
 
 DROP POLICY IF EXISTS meetings_admin_select ON public.meetings;
 CREATE POLICY meetings_admin_select ON public.meetings FOR SELECT

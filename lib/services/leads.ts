@@ -2,7 +2,7 @@ import { getCurrentUserId, getTenantId, supabase } from '../supabase';
 import type { Lead, LeadInput, LeadStage, LeadUpdate } from '../types';
 
 export async function listLeads(): Promise<Lead[]> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   if (!supabase || !tenantId) return [];
 
   const { data, error } = await supabase
@@ -16,7 +16,7 @@ export async function listLeads(): Promise<Lead[]> {
 }
 
 export async function createLead(input: LeadInput): Promise<Lead | null> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   const name = input.name.trim();
   if (!supabase || !tenantId || !name) return null;
 
@@ -37,7 +37,7 @@ export async function createLead(input: LeadInput): Promise<Lead | null> {
 }
 
 export async function updateLead(leadId: string, input: LeadUpdate): Promise<boolean> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   if (!supabase || !tenantId || !leadId) return false;
 
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
@@ -60,7 +60,7 @@ export async function updateLead(leadId: string, input: LeadUpdate): Promise<boo
 }
 
 export async function updateLeadStage(leadId: string, stage: LeadStage): Promise<boolean> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   if (!supabase || !tenantId) return false;
 
   const { error } = await supabase
@@ -75,7 +75,7 @@ export async function updateLeadStage(leadId: string, stage: LeadStage): Promise
 // TODO(auth): vincular o usuário da sessão ao lead assumido. Sem sessão, a
 // assunção fica apenas no estado local da tela e não é persistida.
 export async function claimLead(leadId: string): Promise<boolean> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   const userId = await getCurrentUserId();
   if (!supabase || !tenantId || !userId) return false;
 

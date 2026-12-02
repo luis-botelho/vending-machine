@@ -6,7 +6,7 @@ type SettingsPatch = Partial<
 >;
 
 export async function getTenantSettings(): Promise<TenantSettings | null> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   if (!supabase || !tenantId) return null;
 
   const { data, error } = await supabase
@@ -32,13 +32,12 @@ export async function getTenantSettings(): Promise<TenantSettings | null> {
 }
 
 export async function updateTenantSettings(patch: SettingsPatch): Promise<boolean> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   if (!supabase || !tenantId) return false;
 
   const { error } = await supabase
     .from('tenant_settings')
-    .update(patch)
-    .eq('tenant_id', tenantId);
+    .upsert({ tenant_id: tenantId, ...patch });
 
   return !error;
 }

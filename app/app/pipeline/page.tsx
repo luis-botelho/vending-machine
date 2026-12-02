@@ -134,7 +134,7 @@ export default function PipelinePage() {
     setSavingLead(false);
 
     if (!created) {
-      setFeedback('Conexão pendente: lead não cadastrado. Configure o Supabase para salvar.');
+      setFeedback('Não foi possível cadastrar o lead. Verifique conexão e sessão.');
       return;
     }
 
@@ -165,7 +165,7 @@ export default function PipelinePage() {
     setSavingDetail(false);
 
     if (!ok) {
-      setFeedback('Conexão pendente: qualificação não persistida.');
+      setFeedback('Não foi possível salvar a qualificação. Verifique conexão e sessão.');
       return;
     }
 
@@ -192,7 +192,7 @@ export default function PipelinePage() {
     if (!target || target.id === lead.stage) return;
     const ok = await updateLeadStage(lead.id, target.id);
     if (!ok) {
-      setFeedback('Conexão pendente: não foi possível persistir a mudança de estágio.');
+      setFeedback('Não foi possível mudar o estágio. Verifique conexão e sessão.');
       return;
     }
     setLeads((current) => current.map((item) => (item.id === lead.id ? { ...item, stage: target.id } : item)));
@@ -234,7 +234,7 @@ export default function PipelinePage() {
     setReply('');
 
     const ok = await appendManualMessage(selectedLead.id, body);
-    if (!ok) setFeedback('Mensagem registrada nesta sessão; conexão pendente para persistir.');
+    if (!ok) setFeedback('Mensagem registrada apenas nesta sessão; não foi possível persistir.');
   }
 
   return (

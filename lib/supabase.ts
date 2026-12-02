@@ -12,17 +12,44 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
     })
   : null;
 
-// TODO(auth): substituir pela leitura do tenant da sessão autenticada quando
-// o contrato de auth for fechado. Sem isso, nenhuma consulta é emitida.
-export function getTenantId(): string | null {
-  return process.env.NEXT_PUBLIC_TENANT_ID || null;
+// "Conectado" aqui significa apenas que o cliente Supabase está configurado.
+// O acesso a dado depende de sessão e é barrado pela RLS.
+export const hasDataConnection = isSupabaseConfigured;
+
+// O tenant vem do vínculo do usuário autenticado (tenant_members). O filtro
+// por tenant_id continua em cada query, mas a barreira final é a RLS.
+let tenantCache: { userId: string; tenantId: string | null } | null = null;
+
+export async function getTenantId(): Promise<string | null> {
+  if (!supabase) return null;
+
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  const user = session?.user;
+  if (!user) {
+    tenantCache = null;
+    return null;
+  }
+  if (tenantCache?.userId === user.id) return tenantCache.tenantId;
+
+  const { data, error } = await supabase
+    .from('tenant_members')
+    .select('tenant_id')
+    .eq('user_id', user.id)
+    .order('role', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  const tenantId = error || !data ? null : (data as { tenant_id: string }).tenant_id;
+  tenantCache = { userId: user.id, tenantId };
+  return tenantId;
 }
 
-export const hasDataConnection = isSupabaseConfigured && Boolean(getTenantId());
-
-// TODO(auth): trocar pelo usuário autenticado ao ligar o fluxo de sessão.
 export async function getCurrentUserId(): Promise<string | null> {
   if (!supabase) return null;
-  const { data } = await supabase.auth.getUser();
-  return data.user?.id ?? null;
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  return session?.user.id ?? null;
 }

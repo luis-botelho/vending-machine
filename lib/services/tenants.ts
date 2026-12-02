@@ -18,7 +18,7 @@ function asIcp(value: unknown): CompanyProfile['icp'] {
 }
 
 export async function getCurrentTenant(): Promise<Tenant | null> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   if (!supabase || !tenantId) return null;
 
   const { data, error } = await supabase
@@ -32,7 +32,7 @@ export async function getCurrentTenant(): Promise<Tenant | null> {
 }
 
 export async function getCompanyProfile(): Promise<CompanyProfile | null> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   if (!supabase || !tenantId) return null;
 
   const { data, error } = await supabase
@@ -58,7 +58,7 @@ export async function getCompanyProfile(): Promise<CompanyProfile | null> {
 }
 
 export async function saveCompanyProfile(input: CompanyProfileInput): Promise<boolean> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   if (!supabase || !tenantId) return false;
 
   const { error } = await supabase.from('company_profiles').upsert({

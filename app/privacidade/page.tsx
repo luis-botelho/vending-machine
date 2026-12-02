@@ -46,7 +46,9 @@ export default function PrivacidadePage() {
             </li>
             <li>
               <strong className="text-light-on-surface">Tenant e membros:</strong> empresa, vínculo
-              de usuários e papéis (owner, admin, member), com isolamento por RLS.
+              de usuários e papéis (owner, admin, member), com isolamento por RLS. As policies
+              estão definidas em <code className="font-mono text-mono-sm">supabase/schema.sql</code>, mas
+              ainda não foram executadas nem validadas em banco real.
             </li>
             <li>
               <strong className="text-light-on-surface">DNA da Empresa:</strong> nome, produto,

@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { usePathname } from 'next/navigation';
 import { hasDataConnection } from '@/lib/supabase';
 import { getTenantSettings, updateTenantSettings } from '@/lib/services/settings';
 import { getCurrentTenant } from '@/lib/services/tenants';
@@ -31,13 +32,31 @@ type TenantContextValue = {
 
 const TenantContext = createContext<TenantContextValue | null>(null);
 
+function isPublicPath(pathname: string): boolean {
+  return (
+    pathname === '/' ||
+    pathname === '/login' ||
+    pathname === '/privacidade' ||
+    pathname === '/cookies' ||
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/funil')
+  );
+}
+
 export function TenantProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const isPublic = isPublicPath(pathname);
   const [tenantName, setTenantName] = useState<string | null>(null);
   const [settings, setSettings] = useState<TenantSettings | null>(null);
   const [override, setOverride] = useState<LocalOverride>({});
   const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isPublic) {
+      setTenantName(null);
+      setSettings(null);
+      return;
+    }
     let mounted = true;
     Promise.all([getCurrentTenant(), getTenantSettings()]).then(([tenant, loadedSettings]) => {
       if (!mounted) return;
@@ -47,7 +66,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [isPublic]);
 
   const persist = useCallback(
     async (patch: LocalOverride) => {

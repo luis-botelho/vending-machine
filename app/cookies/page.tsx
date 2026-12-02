@@ -95,7 +95,10 @@ export default function CookiesPage() {
           <p className="font-body text-body-md text-light-on-surface-variant">
             Não há cookies de medição ou publicidade ativos, nem pixels ou tags de terceiros. As
             fontes do Google são baixadas apenas durante o build; no site, os arquivos são servidos
-            pelo próprio domínio. Nenhum dado é enviado a terceiros antes da sua escolha.
+            pelo próprio domínio. O Supabase é usado para autenticação e operação do produto e
+            recebe os dados necessários ao login e às telas internas. As categorias opcionais de
+            medição ou publicidade começam desligadas; nenhuma tag opcional é carregada antes da
+            sua escolha.
           </p>
         </section>
 

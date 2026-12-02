@@ -34,6 +34,14 @@ ativa.
 | `/admin` | Painel do dono: clientes, Agente e limite diário |
 | `/funil` | Funil de vendas do SaaS (oportunidades) |
 
+## Fluxo comercial do MVP
+
+O `/app/pipeline` é o fluxo mínimo de ponta a ponta: cadastrar lead, qualificar
+(empresa, canal, dor e próximo passo), mover entre estágios e registrar mensagem
+no histórico. Cadastro, qualificação e mudança de estágio gravam atividade no
+Painel. Ainda não há envio ao lead, motor de agente, pesquisa automática nem
+importação de lista.
+
 ## Preparar o banco
 
 1. Aplique `supabase/schema.sql` no SQL Editor do projeto Supabase.

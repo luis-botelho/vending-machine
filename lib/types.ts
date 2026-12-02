@@ -87,6 +87,15 @@ export type Lead = {
   updated_at: string;
 };
 
+export type LeadInput = {
+  name: string;
+  company?: string | null;
+  channel?: string | null;
+  notes?: string | null;
+};
+
+export type LeadUpdate = Partial<LeadInput>;
+
 export type Message = {
   id: string;
   tenant_id: string;

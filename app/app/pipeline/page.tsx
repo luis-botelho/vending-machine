@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { EmptyState, PageHeader, StatusPill } from '@/components/ui';
 import { hasDataConnection } from '@/lib/supabase';
-import { claimLead, listLeads, updateLeadStage } from '@/lib/services/leads';
+import { logActivity } from '@/lib/services/activity';
+import { claimLead, createLead, listLeads, updateLead, updateLeadStage } from '@/lib/services/leads';
 import { appendManualMessage, listMessages } from '@/lib/services/messages';
 import type { Lead, LeadStage, Message } from '@/lib/types';
 
@@ -38,6 +39,11 @@ const stages: { id: LeadStage; label: string; badgeClass: string }[] = [
 const cardBase =
   'bg-light-surface-container-lowest border border-light-outline-variant rounded p-2.5 flex flex-col gap-1.5';
 
+const fieldClass =
+  'w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none';
+
+const emptyLeadForm = { name: '', company: '', channel: '', notes: '' };
+
 export default function PipelinePage() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [query, setQuery] = useState('');
@@ -47,6 +53,11 @@ export default function PipelinePage() {
   const [manualMode, setManualMode] = useState(false);
   const [reply, setReply] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [leadForm, setLeadForm] = useState(emptyLeadForm);
+  const [savingLead, setSavingLead] = useState(false);
+  const [detail, setDetail] = useState(emptyLeadForm);
+  const [savingDetail, setSavingDetail] = useState(false);
   const chatRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -80,10 +91,100 @@ export default function PipelinePage() {
     if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
   }, [messages]);
 
+  useEffect(() => {
+    const lead = leads.find((item) => item.id === selectedId);
+    setDetail({
+      name: lead?.name ?? '',
+      company: lead?.company ?? '',
+      channel: lead?.channel ?? '',
+      notes: lead?.notes ?? '',
+    });
+  }, [leads, selectedId]);
+
   const selectedLead = leads.find((lead) => lead.id === selectedId) ?? null;
   const filtered = leads.filter((lead) =>
     `${lead.name} ${lead.company ?? ''}`.toLocaleLowerCase('pt-BR').includes(query.toLocaleLowerCase('pt-BR')),
   );
+
+  function setLeadField(field: keyof typeof emptyLeadForm) {
+    return (event: { target: { value: string } }) =>
+      setLeadForm((current) => ({ ...current, [field]: event.target.value }));
+  }
+
+  function setDetailField(field: keyof typeof emptyLeadForm) {
+    return (event: { target: { value: string } }) =>
+      setDetail((current) => ({ ...current, [field]: event.target.value }));
+  }
+
+  async function submitLead(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = leadForm.name.trim();
+    if (!name) {
+      setFeedback('Informe o nome do lead para cadastrar.');
+      return;
+    }
+
+    setSavingLead(true);
+    const created = await createLead({
+      name,
+      company: leadForm.company,
+      channel: leadForm.channel,
+      notes: leadForm.notes,
+    });
+    setSavingLead(false);
+
+    if (!created) {
+      setFeedback('Conexão pendente: lead não cadastrado. Configure o Supabase para salvar.');
+      return;
+    }
+
+    setLeads((current) => [created, ...current]);
+    setSelectedId(created.id);
+    setLeadForm(emptyLeadForm);
+    setCreating(false);
+    setFeedback(`Lead ${created.name} cadastrado.`);
+    await logActivity(`Lead cadastrado: ${created.name}.`, 'success');
+  }
+
+  async function submitDetail(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedLead) return;
+    const name = detail.name.trim();
+    if (!name) {
+      setFeedback('O lead precisa de um nome.');
+      return;
+    }
+
+    setSavingDetail(true);
+    const ok = await updateLead(selectedLead.id, {
+      name,
+      company: detail.company,
+      channel: detail.channel,
+      notes: detail.notes,
+    });
+    setSavingDetail(false);
+
+    if (!ok) {
+      setFeedback('Conexão pendente: qualificação não persistida.');
+      return;
+    }
+
+    setLeads((current) =>
+      current.map((item) =>
+        item.id === selectedLead.id
+          ? {
+              ...item,
+              name,
+              company: detail.company.trim() || null,
+              channel: detail.channel.trim() || null,
+              notes: detail.notes.trim() || null,
+            }
+          : item,
+      ),
+    );
+    setFeedback('Qualificação e próximo passo salvos.');
+    await logActivity(`Lead ${name}: qualificação atualizada.`);
+  }
 
   async function changeStage(lead: Lead, direction: -1 | 1) {
     const index = stages.findIndex((stage) => stage.id === lead.stage);
@@ -95,6 +196,7 @@ export default function PipelinePage() {
       return;
     }
     setLeads((current) => current.map((item) => (item.id === lead.id ? { ...item, stage: target.id } : item)));
+    await logActivity(`Lead ${lead.name}: ${stages[index].label} → ${target.label}.`);
   }
 
   async function toggleTakeover() {
@@ -107,8 +209,8 @@ export default function PipelinePage() {
     const ok = await claimLead(selectedLead.id);
     setFeedback(
       ok
-        ? 'Chat assumido e vinculado ao seu usuário.'
-        : 'Chat assumido nesta sessão; vincule a sessão para persistir a assunção.',
+        ? 'Atendimento assumido e vinculado ao seu usuário.'
+        : 'Atendimento assumido nesta sessão; vincule a sessão para persistir a assunção.',
     );
   }
 
@@ -139,8 +241,22 @@ export default function PipelinePage() {
     <>
       <PageHeader
         title="Pipeline / CRM Vivo"
-        description="Acompanhe cada estágio em tempo real, leia o histórico do agente e assuma o chat manualmente quando quiser."
+        description="Cadastre e qualifique leads, mova entre estágios e mantenha o histórico. Nada é enviado ao lead por aqui: a resposta é apenas registrada no histórico."
       >
+        <button
+          type="button"
+          onClick={() => {
+            setCreating((current) => !current);
+            setFeedback(null);
+          }}
+          aria-expanded={creating}
+          className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change cursor-pointer"
+        >
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+            person_add
+          </span>
+          {creating ? 'Fechar cadastro' : 'Novo lead'}
+        </button>
         <div className="relative w-full sm:w-64">
           <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 top-2.5 pointer-events-none">
             search
@@ -155,6 +271,82 @@ export default function PipelinePage() {
           />
         </div>
       </PageHeader>
+
+      {creating ? (
+        <form
+          onSubmit={submitLead}
+          className="mb-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md"
+        >
+          <div>
+            <h2 className="font-title text-title-md text-light-on-surface">Cadastrar lead</h2>
+            <p className="font-body text-body-sm text-light-on-surface-variant">
+              O lead entra no estágio Encontrado. A qualificação pode ser completada depois.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-md text-light-on-surface">Nome *</span>
+              <input
+                type="text"
+                required
+                value={leadForm.name}
+                onChange={setLeadField('name')}
+                className={fieldClass}
+                placeholder="Ex.: Maria Souza"
+              />
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-md text-light-on-surface">Empresa</span>
+              <input
+                type="text"
+                value={leadForm.company}
+                onChange={setLeadField('company')}
+                className={fieldClass}
+                placeholder="Ex.: Padaria Central"
+              />
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-md text-light-on-surface">Canal de origem</span>
+              <input
+                type="text"
+                value={leadForm.channel}
+                onChange={setLeadField('channel')}
+                className={fieldClass}
+                placeholder="Ex.: Instagram, indicação, lista"
+              />
+            </label>
+          </div>
+          <label className="flex flex-col gap-1.5">
+            <span className="font-label text-label-md text-light-on-surface">Qualificação e próximo passo</span>
+            <textarea
+              rows={3}
+              value={leadForm.notes}
+              onChange={setLeadField('notes')}
+              className={fieldClass}
+              placeholder="Dor, objeção, prioridade e quando retomar"
+            />
+          </label>
+          <div className="flex items-center justify-end gap-gutter-sm">
+            <button
+              type="button"
+              onClick={() => {
+                setCreating(false);
+                setLeadForm(emptyLeadForm);
+              }}
+              className="px-gutter-md py-2 rounded border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={savingLead}
+              className="px-gutter-md py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-60 cursor-pointer"
+            >
+              {savingLead ? 'Salvando...' : 'Salvar lead'}
+            </button>
+          </div>
+        </form>
+      ) : null}
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
         <section className="xl:col-span-8 overflow-x-auto pb-2" aria-label="Quadro Kanban do Pipeline">
@@ -230,8 +422,10 @@ export default function PipelinePage() {
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="font-title text-title-md text-light-on-surface">{selectedLead.name}</h2>
-                  <StatusPill tone={manualMode ? 'warning' : 'success'}>
-                    {manualMode ? 'Modo Manual' : 'Agente ativo'}
+                  <StatusPill tone={manualMode ? 'warning' : 'neutral'}>
+                    {manualMode
+                      ? 'Modo manual'
+                      : (stages.find((stage) => stage.id === selectedLead.stage)?.label ?? 'Sem estágio')}
                   </StatusPill>
                 </div>
                 <p className="font-body text-body-sm text-light-on-surface-variant">
@@ -245,6 +439,69 @@ export default function PipelinePage() {
               </div>
             )}
           </header>
+
+          {selectedLead ? (
+            <form
+              onSubmit={submitDetail}
+              className="p-gutter-md border-b border-light-outline-variant/60 flex flex-col gap-gutter-sm"
+            >
+              <div className="flex items-center justify-between gap-gutter-sm">
+                <h3 className="font-title text-title-sm text-light-on-surface">Qualificação</h3>
+                <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                  Cadastrado em {new Date(selectedLead.created_at).toLocaleDateString('pt-BR')}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-label-sm text-light-on-surface-variant">Nome</span>
+                  <input
+                    type="text"
+                    required
+                    value={detail.name}
+                    onChange={setDetailField('name')}
+                    className={fieldClass}
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-label-sm text-light-on-surface-variant">Empresa</span>
+                  <input
+                    type="text"
+                    value={detail.company}
+                    onChange={setDetailField('company')}
+                    className={fieldClass}
+                  />
+                </label>
+              </div>
+              <label className="flex flex-col gap-1">
+                <span className="font-label text-label-sm text-light-on-surface-variant">Canal de origem</span>
+                <input
+                  type="text"
+                  value={detail.channel}
+                  onChange={setDetailField('channel')}
+                  className={fieldClass}
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="font-label text-label-sm text-light-on-surface-variant">
+                  Qualificação e próximo passo
+                </span>
+                <textarea
+                  rows={3}
+                  value={detail.notes}
+                  onChange={setDetailField('notes')}
+                  className={fieldClass}
+                  placeholder="Dor, objeção, prioridade e quando retomar"
+                />
+              </label>
+              <button
+                type="submit"
+                disabled={savingDetail}
+                className="self-end px-gutter-md py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container disabled:opacity-60 cursor-pointer"
+              >
+                {savingDetail ? 'Salvando...' : 'Salvar qualificação'}
+              </button>
+            </form>
+          ) : null}
 
           <div
             id="chat-messages"
@@ -274,7 +531,7 @@ export default function PipelinePage() {
                         outgoing ? 'text-right' : 'text-light-on-surface-variant'
                       }`}
                     >
-                      {outgoing ? (manualIds.has(message.id) ? 'Você' : 'Agente') : (selectedLead?.name ?? 'Lead')} •{' '}
+                      {outgoing ? (manualIds.has(message.id) ? 'Você' : 'Saída') : (selectedLead?.name ?? 'Lead')} •{' '}
                       {new Date(message.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
@@ -298,7 +555,7 @@ export default function PipelinePage() {
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 {manualMode ? 'smart_toy' : 'pan_tool'}
               </span>
-              {manualMode ? 'Devolver para o Agente' : 'Assumir Chat Manualmente'}
+              {manualMode ? 'Encerrar atendimento manual' : 'Assumir atendimento manual'}
             </button>
 
             {manualMode ? (
@@ -308,11 +565,11 @@ export default function PipelinePage() {
                   type="text"
                   value={reply}
                   onChange={(event) => setReply(event.target.value)}
-                  placeholder="Digite sua resposta no WhatsApp..."
+                  placeholder="Registre a resposta enviada ao lead"
                   className="flex-1 rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none"
                 />
                 <button type="submit" className="px-3 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container cursor-pointer">
-                  Enviar
+                  Registrar
                 </button>
               </form>
             ) : null}

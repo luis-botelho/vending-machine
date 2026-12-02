@@ -1,5 +1,5 @@
 import { getTenantId, supabase } from '../supabase';
-import type { ActivityEvent } from '../types';
+import type { ActivityEvent, ActivityLevel } from '../types';
 
 export async function listActivityEvents(): Promise<ActivityEvent[]> {
   const tenantId = getTenantId();
@@ -14,4 +14,20 @@ export async function listActivityEvents(): Promise<ActivityEvent[]> {
 
   if (error || !data) return [];
   return data as ActivityEvent[];
+}
+
+export async function logActivity(
+  message: string,
+  level: ActivityLevel = 'info',
+): Promise<boolean> {
+  const tenantId = getTenantId();
+  if (!supabase || !tenantId || !message.trim()) return false;
+
+  const { error } = await supabase.from('activity_events').insert({
+    tenant_id: tenantId,
+    message: message.trim(),
+    level,
+  });
+
+  return !error;
 }

@@ -1,6 +1,6 @@
 # Estado real do Vending Machine
 
-Atualizado em 29 nov 2026. Esta é a fonte da verdade operacional. Se o código
+Atualizado em 02 dez 2026. Esta é a fonte da verdade operacional. Se o código
 estiver diferente, atualize este arquivo e sinalize a divergência.
 
 ## O que existe hoje
@@ -28,6 +28,12 @@ estiver diferente, atualize este arquivo e sinalize a divergência.
   - `/app`, `/app/onboarding`, `/app/integrations`, `/app/pipeline`,
     `/app/calendar` — as cinco telas do cliente, com `AppShell`,
     `TenantProvider` e botão **Sair**.
+  - `/app/pipeline` — fluxo comercial mínimo funcional: cadastrar lead (nome,
+    empresa, canal e qualificação), editar a qualificação e o próximo passo,
+    avançar/voltar estágio e registrar mensagem no histórico. Cadastro,
+    qualificação e mudança de estágio gravam `activity_events`, que alimenta o
+    histórico do Painel. Nenhuma mensagem é enviada ao lead: a resposta manual é
+    só registro no banco.
   - `/admin` — painel do dono: ligar/pausar o Agente e alterar limite diário de
     cada cliente, com casca própria e fora da navegação do cliente.
   - `/funil` — funil SaaS do dono: kanban de seis estágios, criar oportunidade
@@ -35,11 +41,17 @@ estiver diferente, atualize este arquivo e sinalize a divergência.
 - Sem credenciais ou sessão, login mostra "Conexão pendente" e desabilita o
   envio; `/admin` e `/funil` mostram "Conexão pendente"/"Acesso restrito" sem
   nenhum dado. Nenhum cliente ou oportunidade é inventada.
-- `npx tsc --noEmit` e `npm run build` executados aqui: ok, 12 páginas geradas.
-  As nove rotas responderam HTTP 200 no servidor de dev. HTML gerado conferido:
-  landing com os textos do produto, sem dados fictícios do Stitch.
+- `npx tsc --noEmit` e `npm run build` executados aqui: ok. As rotas
+  responderam HTTP 200 no servidor local. HTML gerado conferido: landing com os
+  textos do produto, sem dados fictícios do Stitch.
 - Guardas dos serviços de admin e funil testadas com Supabase nulo: seis
-  asserções ok (retornam vazio/false em vez de inventar resposta).
+  asserções ok (retornam vazio/false em vez de inventar resposta). Os serviços
+  de lead (`createLead`, `updateLead`, `logActivity`) usam o mesmo guard: sem
+  Supabase ou tenant retornam `null`/`false` e a tela mostra "Conexão pendente".
+- Fluxo do pipeline percorrido no navegador contra `next start` sem Supabase:
+  "Novo lead" abre o formulário, campos têm rótulo acessível, o envio cai em
+  "Conexão pendente: lead não cadastrado" e o Painel carrega sem erro de
+  console. Persistência real não foi exercitada.
 - Repositório público: `https://github.com/luis-botelho/vending-machine`,
   default `main`. PRs #1 e #2 mergeadas com squash. Toda edição sai em branch
   semântica com commit convencional, push e PR para `main`.

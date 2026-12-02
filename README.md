@@ -5,6 +5,8 @@ canais e agenda, liga o **Agente** e acompanha leads, conversas e reuniões.
 
 > Estado real e decisões em aberto: [`docs/STATUS.md`](docs/STATUS.md).
 > Como trabalhamos: [`docs/METODOLOGIA.md`](docs/METODOLOGIA.md).
+> Privacidade e consentimento: [`docs/LGPD.md`](docs/LGPD.md) e
+> [`docs/ROPA.md`](docs/ROPA.md).
 
 ## Stack
 
@@ -33,6 +35,8 @@ ativa.
 | `/app` e `/app/*` | Cockpit do cliente (5 telas) |
 | `/admin` | Painel do dono: clientes, Agente e limite diário |
 | `/funil` | Funil de vendas do SaaS (oportunidades) |
+| `/privacidade` | Privacidade e direitos do titular |
+| `/cookies` | Chaves locais e revogação da escolha de cookies |
 
 ## Preparar o banco
 
@@ -54,5 +58,6 @@ npx tsc --noEmit
 npm run build
 ```
 
-Auth, consentimento para outbound e motor de agente ainda não têm contrato
-fechado — veja o STATUS.
+Auth e tenant ainda estão em ponte provisória. O consentimento para outbound tem
+schema e serviço, mas nenhum envio existe e a prova ainda precisa de correção —
+veja o STATUS e `docs/LGPD.md`.

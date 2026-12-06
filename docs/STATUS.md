@@ -1,6 +1,6 @@
 # Estado real do Vending Machine
 
-Atualizado em 02 dez 2026. Esta é a fonte da verdade operacional. Se o código
+Atualizado em 06 dez 2026. Esta é a fonte da verdade operacional. Se o código
 estiver diferente, atualize este arquivo e sinalize a divergência.
 
 ## O que existe hoje
@@ -16,13 +16,20 @@ estiver diferente, atualize este arquivo e sinalize a divergência.
   componentes (badge, button, card, input field, toggle).
 - Os HTMLs trazem botões, switches e scripts de demonstração. São referência de
   layout e interação, **não** contrato de dados nem backend.
-- `supabase/schema.sql`: 12 tabelas e 63 policies. As 10 tabelas de tenant têm
+- `supabase/schema.sql`: 13 tabelas e 67 policies. As 11 tabelas de tenant têm
   RLS por membro; `admin_users` e `saas_opportunities` completam o site do dono.
-  `public.is_admin()` usa `SECURITY DEFINER` e 18 policies admin adicionais
-  (SELECT/UPDATE em 9 tabelas) não enfraquecem as de tenant. Bootstrap do dono
-  feito por SQL no projeto, com placeholder de e-mail — nunca no cliente.
+  `public.is_admin()` usa `SECURITY DEFINER` e 19 policies admin adicionais
+  (SELECT em 10 tabelas, UPDATE em 9) não enfraquecem as de tenant. Bootstrap do
+  dono feito por SQL no projeto, com placeholder de e-mail — nunca no cliente.
   `supabase/migrations/` versiona o schema (inicial + integridade lead/tenant +
-  settings padrão); `supabase/schema.sql` espelha o estado final.
+  settings padrão + `consent_records`); `supabase/schema.sql` espelha o estado
+  final.
+- `consent_records` registra manifestação de consentimento por `lead_id`,
+  `purpose` (`whatsapp|email|voz`), `granted`, `source`, `policy_version`,
+  `created_at` e `revoked_at`. `lib/services/consent.ts` grava, lista e revoga.
+  A prova **ainda não é imutável**: o UPDATE não restringe colunas e as FKs
+  `ON DELETE CASCADE` apagam a linha com o lead/tenant. Nenhum código de envio
+  consulta o registro — não há envio.
 - `.env.example`: três variáveis (URL, chave anon e chave de serviço), sem
   valores reais. O tenant é derivado da sessão em `tenant_members`; a antiga
   `NEXT_PUBLIC_TENANT_ID` foi removida.
@@ -42,14 +49,24 @@ estiver diferente, atualize este arquivo e sinalize a divergência.
     cada cliente, com casca própria e fora da navegação do cliente.
   - `/funil` — funil SaaS do dono: kanban de seis estágios, criar oportunidade
     e mover de estágio.
+  - `/privacidade` — política de privacidade de engenharia (sem inventar
+    encarregado, prazo ou conformidade).
+  - `/cookies` — inventário das chaves locais e botão para revogar a escolha de
+    cookies; banner com recusa no primeiro nível e preferência em
+    `localStorage` (`vm_cookie_consent`).
 - Sem credenciais ou sessão, login mostra "Conexão pendente" e desabilita o
   envio; `/admin` e `/funil` mostram "Conexão pendente"/"Acesso restrito" sem
   nenhum dado. Nenhum cliente ou oportunidade é inventada.
 - Isolamento multi-tenant testado em stack Supabase local (CLI + Docker):
-  `npm run test:rls` cria dois usuários/tenants descartáveis e passou 19
+  `npm run test:rls` cria dois usuários/tenants descartáveis e passou 24
   asserções — leitura e escrita cruzadas bloqueadas, anônimo bloqueado, lead do
-  próprio tenant visível, settings criados no cadastro e mensagem não pode
-  apontar lead de outro tenant. Nada é enviado ao lead.
+  próprio tenant visível, settings criados no cadastro, mensagem não pode
+  apontar lead de outro tenant e consentimento não pode ser lido nem gravado
+  apontando lead de outro tenant. Nada é enviado ao lead.
+- `npx supabase db reset` reaplicou as quatro migrations numa base vazia: 67
+  policies e `consent_records` com FK composta `(lead_id, tenant_id)`; o teste
+  de RLS passou depois do reset. Antes do reset foi feito dump de segurança em
+  `/tmp/opencode/vm-local-backup-20261206-0323.dump`.
 - Fluxo comercial percorrido no navegador com dois usuários: cadastro, lead,
   qualificação, dois avanços de estágio e mensagem manual persistidos; recarga
   mantém os dados; Painel conta lead e mensagem; tenant B não vê nada de A;
@@ -82,9 +99,9 @@ estiver diferente, atualize este arquivo e sinalize a divergência.
 - Nenhuma credencial de projeto externo configurada; o stack local usa valores
   de desenvolvimento em `.env.local` (não rastreado). Nenhum canal de mensageria
   ou calendário conectado.
-- Nenhum disparo outbound implementado ou autorizado. Não há tabela de
-  consentimento: o contrato de opt-in precisa ser escrito antes de qualquer
-  envio.
+- Nenhum disparo outbound implementado ou autorizado. Existe `consent_records`
+  (tabela, RLS, serviço e teste), mas nenhum código de envio consulta esse
+  registro — o contrato de opt-in continua pendente.
 - Nenhuma integração com motor de agente confirmada.
 - Nenhum cliente ou oportunidade real cadastrada: as áreas do dono ficam vazias
   até existir banco.
@@ -116,7 +133,7 @@ estiver diferente, atualize este arquivo e sinalize a divergência.
 | Provedor de voz | não verificado | Verificar documentação oficial e custos antes de qualquer implementação |
 | Motor de agente (Hermes / agency-agents) | **não verificado** | Confirmar existência, API e forma de integração em fonte oficial; não afirmar "integração nativa" |
 | Modelos de linguagem específicos | não verificados | Nenhum nome de modelo é assumido; validar antes de citar |
-| Registro de consentimento para outbound | sem contrato | Definir tabela/campo, quem consentiu, quando e por qual canal antes de implementar envio |
+| Registro de consentimento para outbound | tabela, RLS, serviço e teste prontos; sem contrato de envio | Definir quem consulta a prova, imutabilidade (UPDATE amplo + cascade) e prazo antes de implementar envio |
 
 Nenhuma decisão acima autoriza código que dependa dela.
 
@@ -132,9 +149,10 @@ Nenhuma decisão acima autoriza código que dependa dela.
 ## Handoff para a próxima IA
 
 - **Já existe:** cinco HTMLs do Stitch, o design system, migrations versionadas
-  (schema de 12 tabelas com admin e funil), `.env.example`, landing, login,
-  cinco telas em `/app` e as áreas `/admin` e `/funil`; `tsc`/`build` ok e HTML
-  gerado sem mocks. O fluxo comercial persiste no Supabase local, com 19
+  (schema de 13 tabelas com admin, funil e consentimento), `.env.example`,
+  landing, login, cinco telas em `/app` e as áreas `/admin` e `/funil`;
+  `/privacidade`, `/cookies` e banner de consentimento; `tsc`/`build` ok e HTML
+  gerado sem mocks. O fluxo comercial persiste no Supabase local, com 24
   asserções de isolamento e dois usuários testados no navegador.
 - **É só layout:** switches de segurança do painel e botões de conexão ficam em
   estado local/TODO; não representam integração real nem fluxo autorizado.

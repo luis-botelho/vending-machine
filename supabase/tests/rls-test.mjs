@@ -138,7 +138,57 @@ check(
   bCrossLeadMessage?.message,
 );
 
-// 8. Sem sessão não lê nem escreve.
+// 8. Consentimento: A registra, revoga e B não lê nem aponta para lead de A.
+const { data: consent, error: consentError } = await a.client
+  .from('consent_records')
+  .insert({
+    tenant_id: a.tenantId,
+    lead_id: lead.id,
+    purpose: 'whatsapp',
+    granted: true,
+    source: 'teste',
+    policy_version: 'teste',
+  })
+  .select('id, granted, revoked_at')
+  .single();
+check('A registra consentimento', !consentError && consent?.granted === true, consentError?.message);
+
+const { data: revoked, error: revokeError } = await a.client
+  .from('consent_records')
+  .update({ revoked_at: new Date().toISOString() })
+  .eq('tenant_id', a.tenantId)
+  .eq('id', consent.id)
+  .select('id, revoked_at');
+check('A revoga consentimento', !revokeError && (revoked ?? []).length === 1, revokeError?.message);
+
+const { data: bConsents } = await b.client.from('consent_records').select('id');
+check('B não lê consentimento de A', (bConsents ?? []).length === 0);
+
+const { error: bCrossConsent } = await b.client.from('consent_records').insert({
+  tenant_id: b.tenantId,
+  lead_id: lead.id,
+  purpose: 'whatsapp',
+  granted: true,
+  source: 'teste',
+  policy_version: 'teste',
+});
+check(
+  'B não registra consentimento apontando lead de A',
+  Boolean(bCrossConsent),
+  bCrossConsent?.message,
+);
+
+const { error: anonConsent } = await other.from('consent_records').insert({
+  tenant_id: a.tenantId,
+  lead_id: lead.id,
+  purpose: 'email',
+  granted: true,
+  source: 'teste',
+  policy_version: 'teste',
+});
+check('anônimo não registra consentimento', Boolean(anonConsent), anonConsent?.message);
+
+// 9. Sem sessão não lê nem escreve.
 const { data: anonLeads } = await other.from('leads').select('id');
 check('anônimo não lê leads', (anonLeads ?? []).length === 0);
 const { error: anonInsert } = await other
@@ -146,7 +196,7 @@ const { error: anonInsert } = await other
   .insert({ tenant_id: a.tenantId, name: 'Lead anônimo' });
 check('anônimo não insere lead', Boolean(anonInsert), anonInsert?.message);
 
-// 9. A enxerga só o próprio tenant e tem configurações padrão.
+// 10. A enxerga só o próprio tenant e tem configurações padrão.
 const { data: aTenants } = await a.client.from('tenants').select('id');
 check('A lê só o próprio tenant', (aTenants ?? []).length === 1 && aTenants[0].id === a.tenantId);
 const { data: aSettings } = await a.client

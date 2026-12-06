@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { usePathname } from 'next/navigation';
 import { hasDataConnection, supabase } from '@/lib/supabase';
 import { getTenantSettings, updateTenantSettings } from '@/lib/services/settings';
 import { getCurrentTenant } from '@/lib/services/tenants';
@@ -31,7 +32,20 @@ type TenantContextValue = {
 
 const TenantContext = createContext<TenantContextValue | null>(null);
 
+function isPublicPath(pathname: string): boolean {
+  return (
+    pathname === '/' ||
+    pathname === '/login' ||
+    pathname === '/privacidade' ||
+    pathname === '/cookies' ||
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/funil')
+  );
+}
+
 export function TenantProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const isPublic = isPublicPath(pathname);
   const [tenantName, setTenantName] = useState<string | null>(null);
   const [settings, setSettings] = useState<TenantSettings | null>(null);
   const [override, setOverride] = useState<LocalOverride>({});
@@ -41,6 +55,11 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     if (!hasDataConnection || !supabase) return;
 
     function load() {
+      if (isPublic) {
+        setTenantName(null);
+        setSettings(null);
+        return () => {};
+      }
       let cancelled = false;
       Promise.all([getCurrentTenant(), getTenantSettings()]).then(([tenant, loadedSettings]) => {
         if (cancelled) return;
@@ -67,7 +86,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
       cancel();
       subscription.subscription.unsubscribe();
     };
-  }, []);
+  }, [isPublic]);
 
   const persist = useCallback(
     async (patch: LocalOverride) => {

@@ -194,3 +194,29 @@ export type OpportunityInput = {
   next_follow_up_at?: string | null;
   notes?: string | null;
 };
+
+// Consentimento para outbound. Cada linha é uma manifestação: nunca se
+// sobrescreve o histórico (ônus da prova é do controlador, LGPD art. 8º §2º).
+export type ConsentPurpose = 'whatsapp' | 'email' | 'voz';
+
+export type ConsentRecord = {
+  id: string;
+  tenant_id: string;
+  lead_id: string;
+  purpose: ConsentPurpose;
+  granted: boolean;
+  source: string;
+  policy_version: string;
+  created_at: string;
+  revoked_at: string | null;
+};
+
+// tenant_id vem de getTenantId() (sessão via tenant_members); created_at vem do
+// banco. policy_version cai na constante do app se omitida.
+export type ConsentInput = {
+  lead_id: string;
+  purpose: ConsentPurpose;
+  granted: boolean;
+  source: string;
+  policy_version?: string;
+};

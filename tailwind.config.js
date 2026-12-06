@@ -104,12 +104,12 @@ module.exports = {
         'page-margin': '24px',
       },
       fontFamily: {
-        'display': ['"Alata"', 'sans-serif'],
-        'headline': ['"Alata"', 'sans-serif'],
-        'title': ['"Instrument Sans"', 'sans-serif'],
-        'body': ['"Instrument Sans"', 'sans-serif'],
-        'label': ['"Instrument Sans"', 'sans-serif'],
-        'mono': ['"Spline Sans Mono"', 'monospace'],
+        'display': ['var(--font-alata)', '"Alata"', 'sans-serif'],
+        'headline': ['var(--font-alata)', '"Alata"', 'sans-serif'],
+        'title': ['var(--font-instrument-sans)', '"Instrument Sans"', 'sans-serif'],
+        'body': ['var(--font-instrument-sans)', '"Instrument Sans"', 'sans-serif'],
+        'label': ['var(--font-instrument-sans)', '"Instrument Sans"', 'sans-serif'],
+        'mono': ['var(--font-spline-sans-mono)', '"Spline Sans Mono"', 'monospace'],
       },
       fontSize: {
         'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],

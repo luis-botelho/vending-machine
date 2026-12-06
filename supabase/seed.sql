@@ -1,0 +1,3 @@
+-- Seed local: nenhum dado de teste versionado.
+-- Usuários e tenants de teste são criados pelo próprio cadastro (trigger
+-- handle_new_user) ou por supabase/tests/rls-test.mjs, que não guarda segredos.

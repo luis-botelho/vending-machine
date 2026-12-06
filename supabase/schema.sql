@@ -371,6 +371,9 @@ BEGIN
     INSERT INTO public.tenant_members (user_id, tenant_id, role)
     VALUES (NEW.id, v_tenant_id, 'owner');
 
+    INSERT INTO public.tenant_settings (tenant_id)
+    VALUES (v_tenant_id);
+
     RETURN NEW;
 END;
 $$;
@@ -765,3 +768,42 @@ CREATE POLICY agent_jobs_admin_update ON public.agent_jobs FOR UPDATE
 -- fica no backend e só é usada onde o contrato exigir operação fora da sessão.
 -- shortcut: is_admin() depende de o dono da função não estar sujeito a RLS em admin_users (padrão no Supabase), atualizar se FORCE ROW LEVEL SECURITY for ativado nessa tabela.
 -- Fim do schema.
+
+-- -----------------------------------------------------------------------------
+-- Integridade multi-tenant (ver migrations/20261202191000_...)
+-- FK composta impede mensagem/reunião referenciando lead de outro tenant.
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.leads
+    DROP CONSTRAINT IF EXISTS leads_id_tenant_key;
+ALTER TABLE public.leads
+    ADD CONSTRAINT leads_id_tenant_key UNIQUE (id, tenant_id);
+
+ALTER TABLE public.messages
+    DROP CONSTRAINT IF EXISTS messages_lead_id_fkey;
+ALTER TABLE public.messages
+    DROP CONSTRAINT IF EXISTS messages_lead_tenant_fkey;
+ALTER TABLE public.messages
+    ADD CONSTRAINT messages_lead_tenant_fkey
+    FOREIGN KEY (lead_id, tenant_id)
+    REFERENCES public.leads (id, tenant_id)
+    ON DELETE CASCADE;
+
+ALTER TABLE public.meetings
+    DROP CONSTRAINT IF EXISTS meetings_lead_id_fkey;
+ALTER TABLE public.meetings
+    DROP CONSTRAINT IF EXISTS meetings_lead_tenant_fkey;
+ALTER TABLE public.meetings
+    ADD CONSTRAINT meetings_lead_tenant_fkey
+    FOREIGN KEY (lead_id, tenant_id)
+    REFERENCES public.leads (id, tenant_id)
+    ON DELETE CASCADE;
+
+ALTER TABLE public.consent_records
+    DROP CONSTRAINT IF EXISTS consent_records_lead_id_fkey;
+ALTER TABLE public.consent_records
+    DROP CONSTRAINT IF EXISTS consent_records_lead_tenant_fkey;
+ALTER TABLE public.consent_records
+    ADD CONSTRAINT consent_records_lead_tenant_fkey
+    FOREIGN KEY (lead_id, tenant_id)
+    REFERENCES public.leads (id, tenant_id)
+    ON DELETE CASCADE;

@@ -5,7 +5,7 @@ import type { ConsentInput, ConsentPurpose, ConsentRecord } from '../types';
 const PURPOSES: readonly ConsentPurpose[] = ['whatsapp', 'email', 'voz'];
 
 export async function listConsents(leadId: string): Promise<ConsentRecord[]> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   if (!supabase || !tenantId || !leadId || !(await getCurrentUserId())) return [];
 
   const { data, error } = await supabase
@@ -21,7 +21,7 @@ export async function listConsents(leadId: string): Promise<ConsentRecord[]> {
 
 // Sempre insere linha nova: sobrescrever apagaria a prova da manifestação anterior.
 export async function recordConsent(input: ConsentInput): Promise<boolean> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   if (!supabase || !tenantId || !(await getCurrentUserId())) return false;
   if (!input || typeof input.granted !== 'boolean' || !PURPOSES.includes(input.purpose)) {
     return false;
@@ -57,7 +57,7 @@ export async function recordConsent(input: ConsentInput): Promise<boolean> {
 // shortcut: revoked_at usa o relógio do cliente; trocar por now() no banco via
 // RPC no hardening de consentimento (ver docs/LGPD.md §3).
 export async function revokeConsent(consentId: string): Promise<boolean> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   if (!supabase || !tenantId || !consentId || !(await getCurrentUserId())) return false;
 
   const { data, error } = await supabase

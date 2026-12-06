@@ -1,5 +1,8 @@
 # Handoff — fechamento da entrega LGPD
 
+> Snapshot de 30 nov–02 dez 2026. Estado atual em `docs/STATUS.md`; o tenant
+> agora vem da sessão e `consent_records` tem migration própria.
+
 **Data da Missão 03:** 30 nov 2026
 **Atualização:** 02 dez 2026 (Missão 03.2)
 **Branch:** `feat/lgpd-cookies` (HEAD `ef79f85`, igual a `origin/main`)

@@ -44,15 +44,16 @@ entrega de consentimento: `docs/LGPD_HANDOFF.md`.
   quando há credenciais.
 - Sem `NEXT_PUBLIC_SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_ANON_KEY`, o cliente é
   `null`: `/login` mostra "Conexão pendente" e o app não emite consulta.
-- `getTenantId()` ainda lê `NEXT_PUBLIC_TENANT_ID` (ponte provisória, marcada
-  como `TODO(auth)`); não há contrato fechado de vínculo sessão → tenant.
+- `getTenantId()` deriva o tenant da sessão (`tenant_members`); não há variável
+  pública de tenant. O vínculo é o primeiro registro do usuário, sem seletor de
+  multi-tenant.
 
 **Verificação objetiva**
 
 - [ ] Confirmar em `lib/supabase.ts` que nenhuma credencial está no código e
       que a ausência de configuração desliga o cliente.
-- [ ] Confirmar que a ponte `NEXT_PUBLIC_TENANT_ID` ainda existe e está marcada
-      como pendente; não tratá-la como auth definitiva.
+- [ ] Confirmar que `getTenantId()` usa a sessão e que
+      `NEXT_PUBLIC_TENANT_ID` não existe mais no repositório.
 - [ ] Testar cadastro/login em projeto de teste com `admin_users` real.
       **Pendente** (sem credencial).
 

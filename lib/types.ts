@@ -87,6 +87,15 @@ export type Lead = {
   updated_at: string;
 };
 
+export type LeadInput = {
+  name: string;
+  company?: string | null;
+  channel?: string | null;
+  notes?: string | null;
+};
+
+export type LeadUpdate = Partial<LeadInput>;
+
 export type Message = {
   id: string;
   tenant_id: string;
@@ -202,8 +211,8 @@ export type ConsentRecord = {
   revoked_at: string | null;
 };
 
-// tenant_id vem de getTenantId() (hoje NEXT_PUBLIC_TENANT_ID, ponte provisória);
-// created_at vem do banco. policy_version cai na constante do app se omitida.
+// tenant_id vem de getTenantId() (sessão via tenant_members); created_at vem do
+// banco. policy_version cai na constante do app se omitida.
 export type ConsentInput = {
   lead_id: string;
   purpose: ConsentPurpose;

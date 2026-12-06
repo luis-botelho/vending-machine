@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { signOut } from '@/lib/auth';
-import { hasDataConnection } from '@/lib/supabase';
+import { hasDataConnection, supabase } from '@/lib/supabase';
 import { listTenantMessages } from '@/lib/services/messages';
 import { useTenant } from './TenantProvider';
 
@@ -28,6 +28,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { tenantName, isActive, isConnected, dailyLimit } = useTenant();
   const [approaches, setApproaches] = useState<number | null>(null);
   const [signOutFeedback, setSignOutFeedback] = useState<string | null>(null);
+  const [sessionChecked, setSessionChecked] = useState(!hasDataConnection);
   const isPublic =
     pathname === '/' ||
     pathname === '/login' ||
@@ -37,7 +38,23 @@ export function AppShell({ children }: { children: ReactNode }) {
     pathname.startsWith('/funil');
 
   useEffect(() => {
-    if (isPublic || !hasDataConnection) return;
+    if (isPublic || !hasDataConnection || !supabase) return;
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      if (!data.session) {
+        router.replace('/login');
+        return;
+      }
+      setSessionChecked(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isPublic, pathname, router]);
+
+  useEffect(() => {
+    if (isPublic || !hasDataConnection || !sessionChecked) return;
     let mounted = true;
     listTenantMessages().then((messages) => {
       if (!mounted) return;
@@ -52,7 +69,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => {
       mounted = false;
     };
-  }, [isPublic]);
+  }, [isPublic, sessionChecked]);
 
   async function handleSignOut() {
     const result = await signOut();
@@ -64,6 +81,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   if (isPublic) return <>{children}</>;
+
+  if (!sessionChecked) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-light-surface text-light-on-surface">
+        <p className="font-body text-body-md text-light-on-surface-variant" role="status">
+          Verificando acesso…
+        </p>
+      </div>
+    );
+  }
 
   const pillClass =
     !isConnected || !hasDataConnection

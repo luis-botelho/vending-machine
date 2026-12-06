@@ -6,7 +6,7 @@ function normalizeStatus(value: unknown): IntegrationStatus {
 }
 
 export async function listIntegrations(): Promise<Integration[]> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   if (!supabase || !tenantId) return [];
 
   const { data, error } = await supabase
@@ -31,7 +31,7 @@ export async function listIntegrations(): Promise<Integration[]> {
 // intenção como `disconnected` e nunca grava token nem marca a conexão como
 // pronta. Nenhum nome de provedor aqui implica integração nativa verificada.
 export async function requestConnection(kind: IntegrationKind): Promise<boolean> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   if (!supabase || !tenantId) return false;
 
   const { data: existing } = await supabase

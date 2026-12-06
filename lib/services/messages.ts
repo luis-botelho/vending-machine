@@ -2,7 +2,7 @@ import { getTenantId, supabase } from '../supabase';
 import type { Message } from '../types';
 
 export async function listMessages(leadId: string): Promise<Message[]> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   if (!supabase || !tenantId || !leadId) return [];
 
   const { data, error } = await supabase
@@ -17,7 +17,7 @@ export async function listMessages(leadId: string): Promise<Message[]> {
 }
 
 export async function listTenantMessages(): Promise<Message[]> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   if (!supabase || !tenantId) return [];
 
   const { data, error } = await supabase
@@ -33,7 +33,7 @@ export async function listTenantMessages(): Promise<Message[]> {
 // TODO(outbound): antes de chamar qualquer provedor é obrigatório verificar o
 // consentimento registrado. Esta versão só grava a mensagem no histórico.
 export async function appendManualMessage(leadId: string, body: string): Promise<boolean> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   if (!supabase || !tenantId || !leadId || !body.trim()) return false;
 
   const { data: lead } = await supabase

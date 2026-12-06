@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { usePathname } from 'next/navigation';
-import { hasDataConnection } from '@/lib/supabase';
+import { hasDataConnection, supabase } from '@/lib/supabase';
 import { getTenantSettings, updateTenantSettings } from '@/lib/services/settings';
 import { getCurrentTenant } from '@/lib/services/tenants';
 import type { TenantSettings } from '@/lib/types';
@@ -52,19 +52,39 @@ export function TenantProvider({ children }: { children: ReactNode }) {
   const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isPublic) {
-      setTenantName(null);
-      setSettings(null);
-      return;
+    if (!hasDataConnection || !supabase) return;
+
+    function load() {
+      if (isPublic) {
+        setTenantName(null);
+        setSettings(null);
+        return () => {};
+      }
+      let cancelled = false;
+      Promise.all([getCurrentTenant(), getTenantSettings()]).then(([tenant, loadedSettings]) => {
+        if (cancelled) return;
+        setTenantName(tenant?.name ?? null);
+        setSettings(loadedSettings);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
-    let mounted = true;
-    Promise.all([getCurrentTenant(), getTenantSettings()]).then(([tenant, loadedSettings]) => {
-      if (!mounted) return;
-      setTenantName(tenant?.name ?? null);
-      setSettings(loadedSettings);
+
+    let cancel = load();
+    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
+      cancel();
+      if (session) {
+        cancel = load();
+      } else {
+        setTenantName(null);
+        setSettings(null);
+      }
     });
+
     return () => {
-      mounted = false;
+      cancel();
+      subscription.subscription.unsubscribe();
     };
   }, [isPublic]);
 

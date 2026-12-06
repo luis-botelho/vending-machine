@@ -22,9 +22,19 @@ cp .env.example .env.local   # preencha com o projeto Supabase
 npm run dev                  # http://localhost:3000
 ```
 
+Para rodar contra um Supabase local (Docker) e testar o isolamento por tenant:
+
+```sh
+npx supabase start
+npx supabase db reset        # aplica migrations + seed local
+# copie API_URL e ANON_KEY de `npx supabase status` para .env.local
+npm run test:rls             # dois tenants descartáveis, sem envio externo
+```
+
 Sem credenciais, o login mostra "Conexão pendente" e as áreas do dono ficam em
 "Acesso restrito" — não há dado inventado, envio de mensagem nem integração
-ativa.
+ativa. O tenant vem da sessão (`tenant_members`); `NEXT_PUBLIC_TENANT_ID` não
+existe mais.
 
 ## Rotas
 
@@ -38,9 +48,21 @@ ativa.
 | `/privacidade` | Privacidade e direitos do titular |
 | `/cookies` | Chaves locais e revogação da escolha de cookies |
 
+## Fluxo comercial do MVP
+
+O `/app/pipeline` é o fluxo mínimo de ponta a ponta: cadastrar lead, qualificar
+(empresa, canal, dor e próximo passo), mover entre estágios e registrar mensagem
+no histórico. Cadastro, qualificação e mudança de estágio gravam atividade no
+Painel. Ainda não há envio ao lead, motor de agente, pesquisa automática nem
+importação de lista.
+
 ## Preparar o banco
 
-1. Aplique `supabase/schema.sql` no SQL Editor do projeto Supabase.
+As migrations versionadas estão em `supabase/migrations/` e são a fonte do
+schema; `supabase/schema.sql` espelha o estado final para consulta.
+
+1. Projeto hospedado: aplique `supabase/schema.sql` no SQL Editor (ou as
+   migrations via CLI). Ambiente local: `npx supabase db reset`.
 2. Para liberar o painel do dono, insira o usuário após o cadastro:
 
 ```sql
@@ -56,6 +78,7 @@ navegador.
 ```sh
 npx tsc --noEmit
 npm run build
+npm run test:rls   # precisa do Supabase local e SUPABASE_ANON_KEY
 ```
 
 Auth e tenant ainda estão em ponte provisória. O consentimento para outbound tem

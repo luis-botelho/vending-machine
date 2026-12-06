@@ -2,7 +2,7 @@ import { getTenantId, supabase } from '../supabase';
 import type { Meeting } from '../types';
 
 export async function listMeetings(): Promise<Meeting[]> {
-  const tenantId = getTenantId();
+  const tenantId = await getTenantId();
   if (!supabase || !tenantId) return [];
 
   const { data, error } = await supabase

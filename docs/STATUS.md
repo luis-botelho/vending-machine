@@ -1,6 +1,6 @@
 # Estado real do Vending Machine
 
-Atualizado em 29 nov 2026. Esta é a fonte da verdade operacional. Se o código
+Atualizado em 02 dez 2026. Esta é a fonte da verdade operacional. Se o código
 estiver diferente, atualize este arquivo e sinalize a divergência.
 
 ## O que existe hoje
@@ -21,13 +21,23 @@ estiver diferente, atualize este arquivo e sinalize a divergência.
   `public.is_admin()` usa `SECURITY DEFINER` e 18 policies admin adicionais
   (SELECT/UPDATE em 9 tabelas) não enfraquecem as de tenant. Bootstrap do dono
   feito por SQL no projeto, com placeholder de e-mail — nunca no cliente.
-- `.env.example`: quatro variáveis, sem valores reais.
+  `supabase/migrations/` versiona o schema (inicial + integridade lead/tenant +
+  settings padrão); `supabase/schema.sql` espelha o estado final.
+- `.env.example`: três variáveis (URL, chave anon e chave de serviço), sem
+  valores reais. O tenant é derivado da sessão em `tenant_members`; a antiga
+  `NEXT_PUBLIC_TENANT_ID` foi removida.
 - App Next.js 14 (App Router + TypeScript + Tailwind v3):
   - `/` — apresentação pública do produto, com CTA **Entrar**.
   - `/login` — entrar e criar conta com Supabase Auth (e-mail e senha).
   - `/app`, `/app/onboarding`, `/app/integrations`, `/app/pipeline`,
     `/app/calendar` — as cinco telas do cliente, com `AppShell`,
     `TenantProvider` e botão **Sair**.
+  - `/app/pipeline` — fluxo comercial mínimo funcional: cadastrar lead (nome,
+    empresa, canal e qualificação), editar a qualificação e o próximo passo,
+    avançar/voltar estágio e registrar mensagem no histórico. Cadastro,
+    qualificação e mudança de estágio gravam `activity_events`, que alimenta o
+    histórico do Painel. Nenhuma mensagem é enviada ao lead: a resposta manual é
+    só registro no banco.
   - `/admin` — painel do dono: ligar/pausar o Agente e alterar limite diário de
     cada cliente, com casca própria e fora da navegação do cliente.
   - `/funil` — funil SaaS do dono: kanban de seis estágios, criar oportunidade
@@ -35,30 +45,43 @@ estiver diferente, atualize este arquivo e sinalize a divergência.
 - Sem credenciais ou sessão, login mostra "Conexão pendente" e desabilita o
   envio; `/admin` e `/funil` mostram "Conexão pendente"/"Acesso restrito" sem
   nenhum dado. Nenhum cliente ou oportunidade é inventada.
-- `npx tsc --noEmit` e `npm run build` executados aqui: ok, 12 páginas geradas.
-  As nove rotas responderam HTTP 200 no servidor de dev. HTML gerado conferido:
-  landing com os textos do produto, sem dados fictícios do Stitch.
+- Isolamento multi-tenant testado em stack Supabase local (CLI + Docker):
+  `npm run test:rls` cria dois usuários/tenants descartáveis e passou 19
+  asserções — leitura e escrita cruzadas bloqueadas, anônimo bloqueado, lead do
+  próprio tenant visível, settings criados no cadastro e mensagem não pode
+  apontar lead de outro tenant. Nada é enviado ao lead.
+- Fluxo comercial percorrido no navegador com dois usuários: cadastro, lead,
+  qualificação, dois avanços de estágio e mensagem manual persistidos; recarga
+  mantém os dados; Painel conta lead e mensagem; tenant B não vê nada de A;
+  sem sessão, `/app/pipeline` redireciona para `/login`; com a API fora do ar, o
+  cadastro mostra "Não foi possível cadastrar o lead. Verifique conexão e
+  sessão." e a tela volta ao normal quando a API retorna.
+- `npx tsc --noEmit` e `npm run build` executados aqui: ok. As rotas
+  responderam HTTP 200 no servidor local. HTML gerado conferido: landing com os
+  textos do produto, sem dados fictícios do Stitch.
 - Guardas dos serviços de admin e funil testadas com Supabase nulo: seis
-  asserções ok (retornam vazio/false em vez de inventar resposta).
+  asserções ok (retornam vazio/false em vez de inventar resposta). Os serviços
+  de lead (`createLead`, `updateLead`, `logActivity`) usam o mesmo guard: sem
+  Supabase ou tenant retornam `null`/`false` e a tela mostra erro de conexão.
 - Repositório público: `https://github.com/luis-botelho/vending-machine`,
   default `main`. PRs #1 e #2 mergeadas com squash. Toda edição sai em branch
   semântica com commit convencional, push e PR para `main`.
 
 ## Verificações pendentes
 
-- Executar `supabase/schema.sql` em projeto de teste e validar RLS com dois
-  tenants e um admin (a revisão aqui foi estática, linha por linha).
-- Rodar a aplicação contra um tenant autenticado e um `admin_users` real;
-  leitura/escrita dos services foi validada por tipos, build e guardas, não por
-  banco real.
-- Não há `.env` com credenciais; o app roda localmente em estado de conexão
-  pendente.
+- Repetir as migrations e o teste de RLS em projeto Supabase hospedado: o que
+  passou foi o stack local (Postgres 17 + GoTrue + PostgREST). Não há
+  credencial de projeto externo nem deploy; nada foi validado na nuvem.
+- Executar o bootstrap do admin (`admin_users`) e conferir `/admin` e `/funil`
+  com banco real; o fluxo do cliente foi o exercitado.
 - Conferir as telas em navegador, pixel a pixel.
 
 ## O que NÃO existe ainda
 
 - Nada deployado: sem URL de produção, sem ambiente homologado.
-- Nenhuma credencial configurada (Supabase, canais de mensageria, calendário).
+- Nenhuma credencial de projeto externo configurada; o stack local usa valores
+  de desenvolvimento em `.env.local` (não rastreado). Nenhum canal de mensageria
+  ou calendário conectado.
 - Nenhum disparo outbound implementado ou autorizado. Não há tabela de
   consentimento: o contrato de opt-in precisa ser escrito antes de qualquer
   envio.
@@ -86,9 +109,9 @@ estiver diferente, atualize este arquivo e sinalize a divergência.
 
 | Tema | Situação | O que resolve |
 | --- | --- | --- |
-| Fluxo de auth | implementado com Supabase Auth; sem instância configurada | Preencher `.env.local`, aplicar o schema, testar cadastro/login e remover a ponte `NEXT_PUBLIC_TENANT_ID` |
-| Acesso do dono | `admin_users` e `is_admin()` no schema, ainda não executados | Aplicar o schema e inserir o `user_id` do dono por SQL |
-| Funil SaaS | `saas_opportunities` no schema, ainda não executado | Aplicar o schema antes de usar `/funil` |
+| Fluxo de auth | testado em stack local: cadastro/login, guarda de rota e tenant por sessão | Repetir em projeto hospedado; hoje não há credencial externa |
+| Acesso do dono | `admin_users` e `is_admin()` no schema, ainda não executados | Aplicar as migrations no projeto e inserir o `user_id` do dono por SQL |
+| Funil SaaS | `saas_opportunities` no schema, ainda não executado | Aplicar as migrations antes de usar `/funil` |
 | Provedor de WhatsApp | não verificado | Verificar documentação oficial e contrato; então registrar opt-in e disparo |
 | Provedor de voz | não verificado | Verificar documentação oficial e custos antes de qualquer implementação |
 | Motor de agente (Hermes / agency-agents) | **não verificado** | Confirmar existência, API e forma de integração em fonte oficial; não afirmar "integração nativa" |
@@ -99,26 +122,26 @@ Nenhuma decisão acima autoriza código que dependa dela.
 
 ## Próximos passos
 
-1. Preencher as credenciais Supabase e aplicar o schema em projeto de teste.
-2. Fazer o bootstrap do dono via SQL e provar o isolamento entre tenants e o
-   acesso global do admin.
-3. Conferir cadastro/login, `/admin` e `/funil` com banco real.
+1. Aplicar as migrations no projeto Supabase hospedado e repetir `test:rls`.
+2. Fazer o bootstrap do dono via SQL e provar o acesso global do admin.
+3. Conferir `/admin` e `/funil` com banco real.
 4. Definir, com verificação, o provedor de WhatsApp/voz e o motor de agente.
 5. Escrever o contrato de consentimento antes de qualquer disparo outbound.
 6. Conferir as telas em navegador (pixel a pixel ficou pendente).
 
 ## Handoff para a próxima IA
 
-- **Já existe:** cinco HTMLs do Stitch, o design system, `supabase/schema.sql`
-  com admin e funil, `.env.example`, landing, login, cinco telas em `/app` e as
-  áreas `/admin` e `/funil`, conferidos no disco; `tsc`/`build` ok e HTML gerado
-  sem mocks.
+- **Já existe:** cinco HTMLs do Stitch, o design system, migrations versionadas
+  (schema de 12 tabelas com admin e funil), `.env.example`, landing, login,
+  cinco telas em `/app` e as áreas `/admin` e `/funil`; `tsc`/`build` ok e HTML
+  gerado sem mocks. O fluxo comercial persiste no Supabase local, com 19
+  asserções de isolamento e dois usuários testados no navegador.
 - **É só layout:** switches de segurança do painel e botões de conexão ficam em
   estado local/TODO; não representam integração real nem fluxo autorizado.
 - **Exige contrato antes de implementar:** consentimento para outbound,
   conexões de calendário, envio de mensagens, voz, execução do agente.
-- **Não verificado:** Hermes, agency-agents, provedores e modelos. Trate como
-  inexistente até verificação em fonte oficial.
+- **Não verificado:** Supabase hospedado, Hermes, agency-agents, provedores e
+  modelos. Trate como inexistente até verificação em fonte oficial.
 - **Por onde começar:** este arquivo, depois
   `stitch_vending_machine_sales_agent/vending_machine_design_system.md` e o
   HTML da tela que será implementada. Não use o HTML como contrato de dados.
